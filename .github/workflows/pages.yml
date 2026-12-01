@@ -1,0 +1,51 @@
+name: Deploy dashboard to GitHub Pages
+
+# Publishes the static analytics dashboard in dashboard/ to GitHub Pages.
+# The dashboard is plain HTML/CSS/JS with no build step, so the job only has to
+# upload the folder and hand it to Pages.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# Least privilege: read the repo, write the Pages site, mint an OIDC token.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never run two deploys at once; let an in-flight one finish rather than
+# cancelling it, so the live site is never left half-published.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # Turns Pages on with "GitHub Actions" as the source the first time
+          # this runs, so no manual click in Settings is needed.
+          enablement: true
+
+      - name: Upload dashboard as the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
