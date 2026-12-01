@@ -12,14 +12,15 @@ We want to be clear about what we have today: this repository is a research prot
 4. [What data the code accepts](#what-data-the-code-accepts)
 5. [How to run it with our own well data](#how-to-run-it-with-our-own-well-data)
 6. [FastAPI for a dashboard](#fastapi-for-a-dashboard)
-7. [What information we need for an artificial-lift assessment](#what-information-we-need-for-an-artificial-lift-assessment)
-8. [What the project returns](#what-the-project-returns)
-9. [What the current field results tell us](#what-the-current-field-results-tell-us)
-10. [Project files](#project-files)
-11. [What is not built yet](#what-is-not-built-yet)
-12. [Data sources, licensing, and privacy](#data-sources-licensing-and-privacy)
-13. [Our next steps](#our-next-steps)
-14. [References and contribution notes](#references-and-contribution-notes)
+7. [Static analytics dashboard (`dashboard/`)](#static-analytics-dashboard-dashboard)
+8. [What information we need for an artificial-lift assessment](#what-information-we-need-for-an-artificial-lift-assessment)
+9. [What the project returns](#what-the-project-returns)
+10. [What the current field results tell us](#what-the-current-field-results-tell-us)
+11. [Project files](#project-files)
+12. [What is not built yet](#what-is-not-built-yet)
+13. [Data sources, licensing, and privacy](#data-sources-licensing-and-privacy)
+14. [Our next steps](#our-next-steps)
+15. [References and contribution notes](#references-and-contribution-notes)
 
 ## What we are trying to answer
 
@@ -208,6 +209,83 @@ Analysis responses contain arrays the frontend can plot directly. The API curren
 
 The local backend defaults to no authentication and binds to localhost. The Docker image enables a server-side shared HTTP Basic password gate and fails closed without a deployment-only `APP_PASSWORD` secret of at least 20 characters. The live Render Free service is a password-protected group test deployment, not a production system: it has no named users or per-user data isolation, sleeps when idle, and keeps uploads and the HGB model registry only in process memory. Do not submit confidential or regulated well histories. Deployment details are in [`docs/render_free_deployment.md`](docs/render_free_deployment.md). Project code is MIT-licensed; see [`LICENSE`](LICENSE). That license does not replace or change the separate terms for Volve data.
 
+## Static analytics dashboard (`dashboard/`)
+
+`dashboard/` is a self-contained, build-free analytics dashboard for the Volve field results. It is plain HTML, CSS and JavaScript: open `dashboard/index.html` in a browser, or serve the folder with any static file server. There is no bundler, no `npm install`, no API key and no backend. All charts, the assistant and the spreadsheet read from files committed alongside the page.
+
+```bash
+# from the repository root
+python -m http.server 8000 --directory dashboard
+# then open http://127.0.0.1:8000/
+```
+
+It is a **presentation layer over results already computed by this repository**. It does not retrain models, re-fit Arps curves or recompute metrics in the browser; it displays the numbers produced by `src/sgd_ml/` and stored in `reports/arps_comparison/`. Where a figure is a model-fit diagnostic rather than a forecast-accuracy claim, the dashboard labels it as such.
+
+| File | Size | What it holds |
+|---|---|---|
+| `dashboard/index.html` | 218 KB | The whole page: markup, styles and application logic. |
+| `dashboard/data/dashboard_data.js` | 450 KB | Field KPIs, per-well series, Arps fits, model metrics, feature importance, data-quality counts. |
+| `dashboard/data/assistant_kb.js` | 109 KB | Ursula's built-in knowledge base — 48 entries. |
+| `dashboard/data/assistant_ai.js` | 43 KB | Ursula's answer engine: live-data queries, optional model calls, Wikipedia search. |
+| `dashboard/data/sheet_volve.js` | 3.0 MB | The Volve daily producer CSV, embedded verbatim for the sheet view. |
+| `dashboard/data/sheet_synthetic.js` | 639 KB | The synthetic labelled well-month CSV, embedded verbatim. |
+| `dashboard/vendor/` | 603 KB | Chart.js, the zoom plugin, Hammer.js and jsPDF, vendored locally so the page works offline. |
+| `dashboard/assets/` | 93 KB | UMaT crest and logo, and the Ursula icon (transparent PNG). |
+
+The two embedded datasets are **byte-identical** to `data/processed/volve_daily_producers.csv` and `data/synthetic/demo_well_monthly.csv`; they are duplicated only so the page can run from a static host without a fetch to the repository.
+
+### Ursula — the floating assistant
+
+A circular button sits at the middle of the right edge and opens a chat panel. It is draggable, and on release it animates back to that default position. A greeting bubble ("Hey! I'm Ursula, your personal AI assistant") appears beside it for 20 seconds. Replies show a typing indicator while they are being prepared, and each answer carries a **Copy** button that copies clean text for pasting into a report.
+
+Ursula answers in four tiers, tried in this order:
+
+1. **Live data (always available).** Questions about the wells, production, water cut, Arps fits and model results are computed from `dashboard_data.js` at the moment they are asked. For example, asking for the Arps fit of well 15/9-F-12 returns the hyperbolic fit with $$q_i = 6{,}884.66$$ bbl/d, $$D_i = 0.05483$$/month, $$b = 0.2088$$ and AICc $$-111.52$$ over 102 points, plus the economic-limit date 2018-07. This tier reads the numbers rather than recalling them, so it cannot drift from the charts.
+2. **Your own model (optional).** Paste a free API key in the settings panel and freely-phrased questions are answered by a language model. The model is given the dashboard's real figures as a reference block and instructed to use only those and to admit when something is not in the data. Every model answer is labelled with the provider and model name.
+3. **Repository AI (no key, no internet).** The 48-entry knowledge base covers the ML models and their metrics, reservoir engineering concepts, solution gas drive, bubble and dew points, the missing variables in the data, and what each chart shows. Every number in it is taken from the dashboard data and this README.
+4. **Wikipedia search (no key).** General petroleum-engineering questions outside the project are answered from Wikipedia, with a link to the article.
+
+If none of these can answer, Ursula says so plainly rather than guessing.
+
+**Settings panel.** A gear icon in the chat header opens the provider settings. Six providers are listed, five of them free and requiring no credit card:
+
+| Provider | Free tier | Where to get a key |
+|---|---|---|
+| Google Gemini (AI Studio) | Free, no card; daily limits shown per project | <https://aistudio.google.com/apikey> |
+| Groq | Free, no card; ~30 req/min, 1,000/day on the 70B model | <https://console.groq.com/keys> |
+| OpenRouter | Free `:free` models, no card | <https://openrouter.ai/keys> |
+| Cerebras | Free tier with a daily token allowance | <https://cloud.cerebras.ai> |
+| Mistral | Free "Experiment" plan | <https://console.mistral.ai> |
+| OpenAI | Paid only — listed and labelled as such | <https://platform.openai.com/api-keys> |
+
+The key is stored in **this browser's `localStorage` only** and is sent only to the provider you selected. It is never written to this repository and never sent anywhere else. **Remove key** wipes it. Because the key lives in the browser, it is visible to anyone with access to that browser profile — do not use a key you would not be willing to rotate.
+
+### Data sheet
+
+A grid button in the navigation rail opens an Excel/Google-Sheets-style view of the raw data:
+
+- **Column letters** (A, B, C … AA) above the real column names, and **row numbers** down the left, both frozen while scrolling.
+- **Volve:** 9,143 rows × 27 columns. **Synthetic:** 2,592 rows × 17 columns.
+- **Paged at 400 rows** with Prev / page N / Next in the toolbar, so a 9,143-row table stays responsive.
+- **Filter box** matching across every column — typing `15/9-F-12` narrows the Volve sheet to 3,056 of 9,143 rows.
+- **Formula bar** supporting `=SUM`, `=AVERAGE`, `=MIN`, `=MAX`, `=COUNT`, `=MEDIAN` and arithmetic over ranges, with a live result as you type.
+- **Click any cell** to see its reference and raw value in the formula bar.
+
+The formulas agree with the dashboard's own KPIs, which is a useful cross-check: `=SUM` over the Volve oil-rate column returns **10,033,830.73** bbl, the same field cumulative shown on the KPI card; `=MAX` returns **5,901.84** bbl/d, the field peak; `=COUNT` returns **9,142**, one fewer than the row count because one value is blank.
+
+### Data history
+
+A clock button lists every dataset: the two built-ins, which are always available, plus anything uploaded through the upload panel. Each entry offers **View** (open it in the sheet), **Load** (re-run it through the normal upload mapping so it drives the charts again), **Download** (save the CSV back out) and **Remove**.
+
+Uploads are stored in **this browser's `localStorage`**, capped at 4.2 MB with the oldest dropped first. This is browser storage, not a cloud service: uploads survive reloads and restarts on the same device, but they do not follow you to another browser or another machine, and clearing site data removes them. The panel states this in the interface rather than implying a server. A shared, multi-device store would need a backend, which this static dashboard does not have.
+
+### What the dashboard does not do
+
+- It does not retrain or re-fit anything; it displays results computed by the Python code in this repository.
+- It does not confirm that natural flow is inadequate, and it does not recommend a lift method. The lift screen is the same deterministic rules screen described above, not a model.
+- The 3D view is a schematic driven by the selected well's data, not a reservoir simulator.
+- The assistant's live-data and knowledge-base tiers are retrieval, not generation: they return computed figures and written answers, and they say so when a question is outside their coverage.
+
 ## What information we need for an artificial-lift assessment
 
 The new Lift Screening page asks for part of this context, but not enough to make a final selection. We should gather and verify the following information before acting on any screen result:
@@ -297,6 +375,16 @@ The earlier one-step Volve benchmarks tell a related but separate story: HGB’s
 │   ├── public/manus-routes.json
 │   ├── package.json
 │   └── README.md
+├── dashboard/                # Static analytics dashboard (no build step, no backend)
+│   ├── index.html
+│   ├── data/
+│   │   ├── dashboard_data.js     # KPIs, per-well series, Arps fits, model metrics
+│   │   ├── assistant_kb.js       # Ursula knowledge base (48 entries)
+│   │   ├── assistant_ai.js       # Ursula answer engine
+│   │   ├── sheet_volve.js        # Volve CSV embedded verbatim
+│   │   └── sheet_synthetic.js    # Synthetic CSV embedded verbatim
+│   ├── vendor/                   # Chart.js, zoom plugin, Hammer.js, jsPDF
+│   └── assets/                   # UMaT crest and logo, Ursula icon
 ├── scripts/compare_arps_models.py
 ├── reports/arps_comparison/
 │   ├── arps_model_comparison_metrics.csv
@@ -321,7 +409,7 @@ The earlier one-step Volve benchmarks tell a related but separate story: HGB’s
 
 - We do not have a field-validated classifier or time-to-event model for natural-flow inadequacy.
 - We do not have a confirmed set of solution-gas-drive wells with dated natural-flow-to-lift transitions and censored histories.
-- The dashboard supports upload, preview/mapping, validation, production and measured-pressure views, threshold observations, HGB training/inference, and JSON/CSV export. We do not have an interactive engineering assistant, field-validated transition model, or lift recommendation; those remain future work.
+- The dashboard supports upload, preview/mapping, validation, production and measured-pressure views, threshold observations, HGB training/inference, and JSON/CSV export. The static `dashboard/` adds a floating assistant (Ursula) that answers questions about this project's data and concepts, but it is a retrieval and explanation layer over results already computed here — it is not a field-validated transition model and it does not recommend a lift method. A validated transition model and a lift recommendation remain future work.
 - We do not rank ESP, gas lift, rod pump, PCP, hydraulic lift, or other systems. No such model has been trained or tested here.
 - We do not automatically convert units, infer arbitrary vendor headers, verify regular cadence, identify a drive mechanism, or infer lift status. The API rejects duplicate well/date rows; it does not resolve or aggregate them for us.
 - Chronos models are optional generic forecasts; their weights are downloaded when used and are not stored in this repository.
