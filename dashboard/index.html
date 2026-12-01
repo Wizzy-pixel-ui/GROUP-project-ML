@@ -130,6 +130,8 @@ a{color:var(--blue);text-decoration:none}
 }
 .rail .dot:hover{background:var(--surf);box-shadow:var(--raise-xs);color:var(--blue)}
 .rail .dot.on{background:var(--surf);box-shadow:var(--inset-sm);color:var(--blue)}
+.rail .dot.warn{color:var(--amber)}
+.rail .dot.warn.on{color:var(--amber);box-shadow:var(--inset-sm)}
 .rail .dot svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .rail .spacer{flex:1}
 
@@ -495,6 +497,68 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
 }
 .tool .x:hover{color:var(--red);box-shadow:var(--inset-sm)}
 .tool .x svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+
+/* ---------- drive-mechanism comparison table ---------- */
+.dnote{
+  font-size:11.6px;line-height:1.6;color:var(--muted);margin:2px 0 10px;
+  padding:10px 12px;border-radius:13px;background:var(--surf);box-shadow:var(--inset-sm);
+}
+.dnote b{color:var(--text)}
+.dwrap{overflow:auto;max-height:330px;border-radius:14px;box-shadow:var(--inset-sm);background:var(--surf)}
+.dtab{border-collapse:separate;border-spacing:0;width:100%;font-size:11.4px;font-variant-numeric:tabular-nums}
+.dtab th,.dtab td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(160,174,192,.16)}
+.dtab th{
+  position:sticky;top:0;z-index:2;background:var(--surf);color:var(--muted);
+  font-size:10.2px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+}
+.dtab th:first-child,.dtab td:first-child{text-align:left;position:sticky;left:0;background:var(--surf);z-index:1}
+.dtab th:first-child{z-index:3}
+.dtab tbody tr:hover td{background:var(--surf2, rgba(120,150,200,.07))}
+.dtab td.cls{text-align:left;font-weight:700;white-space:normal;min-width:190px}
+.dtab .pill{display:inline-block;padding:2px 8px;border-radius:9px;font-size:10.2px;font-weight:800}
+.dtab .pill.sgd{background:rgba(34,197,94,.16);color:#16a34a}
+.dtab .pill.under{background:rgba(59,130,246,.16);color:#2563eb}
+.dtab .pill.trans{background:rgba(245,158,11,.18);color:#b45309}
+.dtab .pill.unknown{background:rgba(148,163,184,.2);color:#64748b}
+.dtab .mis{color:var(--amber);font-weight:800}
+.dtab .ok{color:#16a34a;font-weight:800}
+.dtab .sub{display:block;font-size:10.2px;font-weight:600;color:var(--muted);margin-top:2px}
+.dtab .ev{text-align:left;white-space:normal;min-width:300px;max-width:520px;color:var(--muted);line-height:1.55}
+.dtab .ev b{color:var(--text)}
+.dtab tr.hidev .ev{display:none}
+.dtab tr.hidev th.evh{display:none}
+@media (max-width:900px){ .dwrap{max-height:400px} }
+
+/* ---------- engineering limits panel ---------- */
+.lim{display:flex;flex-direction:column;gap:16px}
+.lim-hero{
+  display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border-radius:20px;
+  background:var(--surf);box-shadow:var(--raise-sm);
+  border-left:4px solid var(--amber);
+}
+.lim-ico{
+  flex:0 0 46px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  background:var(--surf);box-shadow:var(--inset-sm);color:var(--amber);
+}
+.lim-ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lim-hero h3{font-size:15px;margin-bottom:5px}
+.lim-hero p{font-size:12.5px;line-height:1.62;color:var(--muted);max-width:96ch}
+.lim-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lim-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.lim-list li{
+  position:relative;padding-left:17px;font-size:12.3px;line-height:1.6;color:var(--muted);
+}
+.lim-list li::before{
+  content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;
+  background:var(--amber);opacity:.85;
+}
+.lim-list li b{color:var(--text)}
+.lim-foot{border-left:4px solid var(--blue)}
+.lim-foot .lim-list li::before{background:var(--blue)}
+@media (max-width:900px){
+  .lim-grid{grid-template-columns:minmax(0,1fr)}
+  .lim-hero{flex-direction:column;gap:12px}
+}
 
 /* ---------- floating AI chat ---------- */
 .aib{
@@ -1074,6 +1138,9 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
     <button class="dot" id="railCred" title="Credits &amp; copyright" aria-label="Credits and copyright">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.6 9.3a3.1 3.1 0 1 0 0 5.4"/></svg>
     </button>
+    <button class="dot warn" id="railLimits" title="Engineering limits" aria-label="Engineering limits &mdash; what this work does not cover">
+      <svg viewBox="0 0 24 24"><path d="M12 3.2L21.4 20H2.6z"/><path d="M12 9.4v4.6"/><path d="M12 17.1h.01"/></svg>
+    </button>
     <div class="spacer"></div>
     <button class="dot" id="railUp" title="Upload dataset" aria-label="Upload dataset">
       <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
@@ -1160,6 +1227,17 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
         <div class="legend" id="lPS"></div>
       </div>
 
+      <div class="card c6" style="--i:3">
+        <div class="chd">
+          <h3>Drive mechanism &mdash; pressure vs bubble point</h3>
+          <span class="tag" id="tDriveTag">every well</span>
+          <div class="grow" style="flex:1"></div>
+          <button class="mini on" id="driveBtn" title="Show the pressure evidence behind each classification">evidence</button>
+        </div>
+        <div class="dnote" id="driveNote"></div>
+        <div class="dwrap"><table class="dtab" id="driveTab"></table></div>
+      </div>
+
       <div class="card c4" style="--i:4">
         <div class="chd"><h3>Model quality</h3><span class="tag">held-out wells</span></div>
         <div class="cw h180"><canvas id="cRoc"></canvas></div>
@@ -1233,10 +1311,10 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
     <p>CSV · parsed in your browser · nothing is sent anywhere</p>
     <div class="zone" id="zone">
       <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
-      <b>Drop a CSV or click</b>
-      <small>date, well, oil_rate, bhp, temperature, bubble_point_pressure…</small>
+      <b>Drop a file or click</b>
+      <small>CSV, TSV, TXT, DAT, JSON, XLSX, XLSM, XLSB, XLS, ODS &mdash; date, well, oil_rate, bhp, temperature, bubble_point_pressure&hellip;</small>
     </div>
-    <input type="file" id="fileIn" accept=".csv,text/csv" hidden>
+    <input type="file" id="fileIn" accept=".csv,.tsv,.tab,.txt,.dat,.psv,.json,.xlsx,.xlsm,.xlsb,.xls,.ods,text/csv,text/tab-separated-values,text/plain,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet" hidden>
     <div class="map" id="mapWrap" style="display:none"></div>
     <div class="unitrow" id="unitRow">
       <label for="unitSel">Pressure units</label>
@@ -1346,6 +1424,91 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
               <span>View the ML model on GitHub</span>
             </a>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="tool" id="tLimits" role="dialog" aria-label="Engineering limits">
+  <div class="sheet">
+    <div class="thead">
+      <h2>Engineering limits</h2>
+      <span class="sub" id="limSub">what this work does not cover</span>
+      <div class="grow" style="flex:1"></div>
+      <button class="x" data-close="tLimits" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tbody">
+      <div class="lim">
+        <div class="lim-hero">
+          <span class="lim-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3.2L21.4 20H2.6z"/><path d="M12 9.4v4.6"/><path d="M12 17.1h.01"/></svg>
+          </span>
+          <div>
+            <h3>Read this before you quote any number from this dashboard</h3>
+            <p>Everything below is a limit we know about. None of it is a defect we are hiding &mdash; it is the honest boundary of what the data and the models can support. If a claim is not listed as supported, treat it as unsupported.</p>
+          </div>
+        </div>
+
+        <div class="lim-grid">
+          <div class="card">
+            <div class="chd"><h3>Project limits</h3><span class="tag">scope</span></div>
+            <ul class="lim-list">
+              <li><b>No dated natural-flow &rarr; artificial-lift transition labels exist in any dataset we hold.</b> The project's target question &mdash; when does natural flow become inadequate &mdash; therefore has no ground truth to train or score against.</li>
+              <li><b>The Volve workbook records no lift status at all.</b> We cannot say which wells were flowing naturally and which were already lifted, at any date.</li>
+              <li><b>Volve is not a solution-gas-drive dataset.</b> The field was produced with water-injection pressure support, so its decline mixes depletion with operations. It is a real-data test, not validation of the project's stated mechanism.</li>
+              <li><b>The synthetic set is generated, not simulated.</b> It is 36 toy well histories built from simplified formulas for pipeline testing. It is not a reservoir simulator and is not field evidence.</li>
+              <li><b>No PVT report, no core data, no static model, no well-completion or facility data.</b> We have production and pressure measurements only.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="chd"><h3>Dashboard limits</h3><span class="tag">this page</span></div>
+            <ul class="lim-list">
+              <li><b>The bubble point is estimated, not measured.</b> No bundled dataset carries a measured Pb, so it is computed with the Standing correlation from each well's own GOR, at an assumed API gravity of 35&deg; and gas specific gravity of 0.8. A different fluid gives a different Pb and therefore a different drive verdict.</li>
+              <li><b>Volve has no reservoir pressure.</b> Only flowing bottom-hole pressure is recorded. Flowing BHP is not reservoir pressure, so the pressure-versus-bubble-point test cannot be run on Volve and no drive mechanism can be confirmed for it.</li>
+              <li><b>Drive classification is a pressure observation, not a reservoir-engineering study.</b> It says whether pressure sits above or below the estimated bubble point. It does not measure aquifer strength, gas-cap size, or relative permeability.</li>
+              <li><b>The 3D view is a schematic, not a simulator.</b> It is a 2D canvas projection whose layer sizes are scaled from water cut and the BHP/Pb ratio. It shows direction, not absolute volumes.</li>
+              <li><b>The lift screen is a rule-based shortlist.</b> It does not calculate IPR/VLP or a nodal operating point, and it cannot confirm a method because gas supply, power availability and rod access are unknown for every Volve well.</li>
+              <li><b>Data history is browser storage, not a cloud service.</b> Uploads live in this browser's localStorage on this device. They do not follow you to another browser or machine, and clearing site data removes them.</li>
+              <li><b>The assistant's offline tiers retrieve, they do not reason.</b> Repository AI answers from a fixed knowledge base built from this repository. It cannot compute anything new, and it is not a substitute for engineering review.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="chd"><h3>Model limits</h3><span class="tag">ML</span></div>
+            <ul class="lim-list">
+              <li><b>Every reported R&sup2; is negative.</b> On the held-out wells no regression model beats predicting the holdout mean. The models are experimental baselines, not accurate forecasts.</li>
+              <li><b>HGB loses to persistence.</b> Oil-rate MAE was 293.67 against 104.35 for a naive persistence baseline on the held-out well, and 140.27 against 52.99 on a purged later-time split.</li>
+              <li><b>The lift classifier was trained on synthetic data.</b> It scores AUC 0.793 on that synthetic set, but it misses 19 of 25 real Volve lift events and fires a median of 6 months early. It has never been validated on labelled field transitions.</li>
+              <li><b>One split, one well, six wells total.</b> The comparison is a single train/test split on a single field. It is not evidence of generalisation.</li>
+              <li><b>Arps is a trend extrapolation.</b> The decline fits describe the producing rate trend. They do not establish when natural flow becomes inadequate, and Volve's pressure support breaks the steady-state assumption.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="chd"><h3>Research limits</h3><span class="tag">evidence</span></div>
+            <ul class="lim-list">
+              <li><b>No field-validated transition model exists.</b> The project's central question remains open. What is built is the foundation: loading, mapping, history features, regression forecasts and model comparison.</li>
+              <li><b>No independent field evaluation.</b> Nothing here has been tested against a second field, a different fluid, or a different drive mechanism.</li>
+              <li><b>No uncertainty quantification.</b> The forecasts carry no calibrated prediction intervals, so no confidence level can be attached to any date.</li>
+              <li><b>No economic model.</b> The 100 bbl/d economic limit is a stated screening threshold, not a calculated economic cut-off.</li>
+              <li><b>Do not use this work alone for production, workover or equipment decisions.</b> It is a research prototype and requires reservoir-engineering review before any operational use.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card lim-foot">
+          <div class="chd"><h3>What would remove these limits</h3><span class="tag">next</span></div>
+          <ul class="lim-list">
+            <li>Field histories with <b>verified drive-mechanism classification</b>, dated natural-flow/lift status, intervention dates and censoring information.</li>
+            <li><b>Measured PVT</b> &mdash; a laboratory bubble point and solution GOR per well &mdash; so the pressure test stops depending on a correlation.</li>
+            <li><b>Reservoir pressure surveys</b> for Volve, so the drive question can actually be asked of the field data.</li>
+            <li><b>Repeated well/time splits and independent field evaluation</b> before any accuracy claim is made.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -1565,6 +1728,7 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
 <script src="vendor/hammer.js"></script>
 <script src="vendor/chartjs-plugin-zoom.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
 <script src="data/dashboard_data.js"></script>
 <script src="data/sheet_volve.js"></script>
 <script src="data/sheet_synthetic.js"></script>
@@ -2029,6 +2193,103 @@ function renderRoc(){
     '<span>TP '+cf.tp+' · FP '+cf.fp+' · FN '+cf.fn+' · TN '+cf.tn+'</span>';
 }
 
+/* ---------------- drive mechanism table ---------------- */
+function renderDrive(){
+  var host = el("driveTab");
+  if(!host) return;
+  var isV = (S.ds === "volve");
+  var wells = isV ? (D.volve.wells || []) : (D.synthetic.wells || []);
+  var unit = isV ? "bar" : "psi";
+  var showEv = DRIVE_EV;
+
+  var rows = wells.map(function(w){
+    var e = driveEvidence(w);
+    var dc = driveClass(w);
+    var decl = declaredType(w);
+    var mismatch = decl && (
+        (dc.cls==="solution-gas-drive" && decl!=="solution gas drive") ||
+        (dc.cls!=="solution-gas-drive" && decl==="solution gas drive"));
+    var pcol = e.n
+      ? fmt(e.rpMin,0)+" &ndash; "+fmt(e.rpMax,0)
+      : (e.bhpMed!==null ? fmt(e.bhpMin,0)+" &ndash; "+fmt(e.bhpMax,0) : "&mdash;");
+    var pcolLbl = e.n ? "Pr" : "BHP";
+    var pctTxt = (e.frac===null) ? "&mdash;" : (Math.round(e.frac*100)+"%");
+    var ratio = (e.n && e.pb) ? (e.rpMed/e.pb) : ((e.bhpMed!==null && e.pb) ? (e.bhpMed/e.pb) : null);
+    return {
+      id: w.id, e: e, dc: dc, decl: decl, mismatch: mismatch,
+      pcol: pcol, pcolLbl: pcolLbl, pctTxt: pctTxt, ratio: ratio
+    };
+  });
+
+  var head = '<thead><tr>' +
+    '<th>Well</th>' +
+    '<th>' + (isV ? "BHP" : "Pr") + ' min&ndash;max (' + unit + ')</th>' +
+    '<th>Pb (' + unit + ')</th>' +
+    '<th>Median / Pb</th>' +
+    '<th>% below Pb</th>' +
+    '<th>Pressure verdict</th>' +
+    (isV ? '' : '<th>Dataset label</th>') +
+    '<th class="evh">Evidence</th>' +
+    '</tr></thead>';
+
+  var body = '<tbody>' + rows.map(function(r){
+    var pill = '<span class="pill ' + r.dc.tone + '">' + r.dc.cls.replace(/-/g," ") + '</span>';
+    var declCell = isV ? '' :
+      '<td>' + (r.decl ? r.decl : "&mdash;") +
+      (r.mismatch ? ' <span class="mis" title="The dataset label disagrees with the pressure data">&#9888;</span>' : '') +
+      '</td>';
+    return '<tr class="' + (showEv ? '' : 'hidev') + '">' +
+      '<td><b>' + r.id + '</b></td>' +
+      '<td>' + r.pcolLbl + ' ' + r.pcol + '</td>' +
+      '<td>' + (r.e.pb!==null ? fmt(r.e.pb,0) : "&mdash;") +
+        (r.e.pbSrc==="est." ? '<span class="sub">Standing est.</span>' :
+         r.e.pbSrc==="dataset" ? '<span class="sub">from dataset</span>' :
+         r.e.pbSrc==="measured" ? '<span class="sub">measured</span>' : '') + '</td>' +
+      '<td>' + (r.ratio!==null ? fmt(r.ratio,2) + '&times;' : "&mdash;") + '</td>' +
+      '<td>' + r.pctTxt + '</td>' +
+      '<td class="cls">' + pill + '<span class="sub">' + r.dc.label + '</span></td>' +
+      declCell +
+      '<td class="ev">' + r.dc.why + '</td>' +
+      '</tr>';
+  }).join('') + '</tbody>';
+
+  host.innerHTML = head + body;
+
+  var note = el("driveNote");
+  if(note){
+    var nSgd = rows.filter(function(r){ return r.dc.cls==="solution-gas-drive"; }).length;
+    var nUnder = rows.filter(function(r){ return r.dc.cls==="undersaturated"; }).length;
+    var nTrans = rows.filter(function(r){ return r.dc.cls==="transitional" || r.dc.cls==="mostly-undersaturated"; }).length;
+    var nUnk = rows.filter(function(r){ return r.dc.cls==="not-confirmable"; }).length;
+    var nMis = rows.filter(function(r){ return r.mismatch; }).length;
+    var txt = "<b>How this is decided.</b> A solution gas drive exists only where reservoir pressure has " +
+      "fallen <b>below</b> the bubble point, so that dissolved gas is liberated and expands. While pressure " +
+      "is still above Pb the reservoir is undersaturated and the only drive is liquid and rock expansion " +
+      "with pore compaction &mdash; that is <b>not</b> a solution gas drive. Each well is therefore " +
+      "classified from its own pressure data, never from the dataset's label. ";
+    if(isV){
+      txt += "<b>Volve carries no reservoir pressure</b> &mdash; only flowing bottom-hole pressure. " +
+        "Flowing BHP is not reservoir pressure, so the test cannot be run and no drive mechanism can be " +
+        "confirmed for this field. Pb is estimated with the Standing correlation.";
+    } else {
+      txt += "Counts: <b>" + nSgd + "</b> solution gas drive, <b>" + nUnder + "</b> undersaturated, <b>" +
+        nTrans + "</b> transitional, <b>" + nUnk + "</b> not confirmable. " +
+        (nMis ? "<b>" + nMis + "</b> well" + (nMis===1?"":"s") + " where the dataset's own label disagrees " +
+                "with the pressure data (marked &#9888;)." : "No dataset label disagrees with the pressure data.");
+    }
+    note.innerHTML = txt;
+  }
+  var tag = el("tDriveTag");
+  if(tag) tag.textContent = rows.length + (isV ? " Volve wells" : " synthetic wells");
+}
+
+var DRIVE_EV = true;
+el("driveBtn").addEventListener("click", function(){
+  DRIVE_EV = !DRIVE_EV;
+  this.classList.toggle("on", DRIVE_EV);
+  renderDrive();
+});
+
 /* ---------------- importance ---------------- */
 function renderImp(){
   var imp = D.synthetic.importance || [];
@@ -2139,6 +2400,7 @@ function renderRank(){
 
 /* ---------------- render all ---------------- */
 function renderAll(){
+  try{ renderDrive(); }catch(e){}
   renderKPIs();
   renderLift();
   renderPT();
@@ -2305,39 +2567,148 @@ function parseCSV(text){
   return {headers:headers, rows:rows};
 }
 
+/* ---- delimiter sniffing for text tables ---- */
+function sniffDelim(text){
+  var line = "";
+  var ls = text.split(/\r?\n/);
+  for(var i=0;i<ls.length;i++){ if(ls[i].trim().length){ line = ls[i]; break; } }
+  var cands = [",","\t",";","|"];
+  var best = ",", bestN = -1;
+  for(var c=0;c<cands.length;c++){
+    var n = line.split(cands[c]).length - 1;
+    if(n > bestN){ bestN = n; best = cands[c]; }
+  }
+  return best;
+}
+
+/* parse a delimited text table with an arbitrary delimiter */
+function parseDelim(text, delim){
+  var lines = text.split(/\r?\n/).filter(function(l){ return l.trim().length; });
+  if(!lines.length) return null;
+  function split(line){
+    var out=[], cur="", q=false;
+    for(var i=0;i<line.length;i++){
+      var ch=line[i];
+      if(ch==='"'){ if(q && line[i+1]==='"'){cur+='"';i++;} else q=!q; }
+      else if(ch===delim && !q){ out.push(cur); cur=""; }
+      else cur+=ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  var headers = split(lines[0]).map(function(h){ return h.trim().replace(/^"|"$/g,""); });
+  var rows = lines.slice(1).map(function(l){
+    var p = split(l), o = {};
+    headers.forEach(function(h,i){ o[h] = p[i]===undefined?"":String(p[i]).trim(); });
+    return o;
+  });
+  return {headers:headers, rows:rows};
+}
+
+/* JSON -> table: an array of objects, or an object holding one */
+function parseJSONTable(text){
+  var j;
+  try{ j = JSON.parse(text); }catch(e){ return null; }
+  var arr = null;
+  if(Array.isArray(j)) arr = j;
+  else if(j && typeof j === "object"){
+    var keys = Object.keys(j);
+    for(var i=0;i<keys.length;i++){
+      if(Array.isArray(j[keys[i]]) && j[keys[i]].length && typeof j[keys[i]][0] === "object"){ arr = j[keys[i]]; break; }
+    }
+    if(!arr) arr = [j];
+  }
+  if(!arr || !arr.length) return null;
+  var headers = [];
+  arr.forEach(function(o){
+    if(o && typeof o === "object"){
+      Object.keys(o).forEach(function(k){ if(headers.indexOf(k) < 0) headers.push(k); });
+    }
+  });
+  if(!headers.length) return null;
+  var rows = arr.map(function(o){
+    var r = {};
+    headers.forEach(function(h){
+      var v = (o && typeof o === "object") ? o[h] : undefined;
+      r[h] = (v===undefined || v===null) ? "" : String(v);
+    });
+    return r;
+  });
+  return {headers:headers, rows:rows};
+}
+
+/* Excel / ODS -> CSV text via the vendored SheetJS build */
+function workbookToCSV(buf){
+  if(typeof XLSX === "undefined") return null;
+  var wb;
+  try{ wb = XLSX.read(new Uint8Array(buf), {type:"array"}); }catch(e){ return null; }
+  if(!wb || !wb.SheetNames || !wb.SheetNames.length) return null;
+  var ws = wb.Sheets[wb.SheetNames[0]];
+  if(!ws) return null;
+  return XLSX.utils.sheet_to_csv(ws, {blankrows:false});
+}
+
+function fileExt(name){
+  var m = /\.([a-z0-9]+)$/i.exec(name || "");
+  return m ? m[1].toLowerCase() : "";
+}
+
+var XLS_EXT = ["xlsx","xlsm","xlsb","xls","ods"];
+
+function ingestText(text, label){
+  var parsed = null;
+  var ext = fileExt(label);
+  if(ext === "json"){
+    parsed = parseJSONTable(text);
+    if(!parsed){ alert("That JSON does not contain a table. Expected an array of objects, or an object holding one."); return; }
+  } else {
+    var d = sniffDelim(text);
+    parsed = parseDelim(text, d);
+    if(!parsed || !parsed.rows.length){ alert("Could not read that file as a table."); return; }
+  }
+  UP.rows = parsed.rows; UP.headers = parsed.headers;
+  UP._csv = text;
+  UP.map = {};
+  FIELDS.forEach(function(fd){ UP.map[fd[0]] = guess(parsed.headers, fd[0]); });
+
+  UP.unit = detectUnit();
+  el("unitSel").value = UP.unit;
+  el("unitRow").classList.add("on");
+  var hasDew = !!UP.map.dew_point_pressure;
+  el("unitHint").textContent = (hasDew ? "dew point found \u00b7 " : "no dew column \u00b7 ") + "auto-detected " + UP.unit;
+  var wrap = el("mapWrap");
+  wrap.style.display = "grid";
+  wrap.innerHTML = FIELDS.map(function(fd){
+    var opts = ['<option value="">\u2014</option>'].concat(parsed.headers.map(function(h){
+      return '<option value="'+h+'"'+(UP.map[fd[0]]===h?" selected":"")+'>'+h+'</option>';
+    })).join("");
+    return '<div class="f"><label>'+fd[1]+'</label><select data-f="'+fd[0]+'">'+opts+'</select></div>';
+  }).join("");
+  wrap.querySelectorAll("select").forEach(function(sel){
+    sel.addEventListener("change", function(){ UP.map[sel.getAttribute("data-f")] = sel.value; });
+  });
+  el("applyUp").style.display = "inline-flex";
+}
+
 el("fileIn").addEventListener("change", function(){
   var f = this.files && this.files[0];
   if(!f) return;
+  var ext = fileExt(f.name);
   var rd = new FileReader();
-  rd.onload = function(){
-    var parsed = parseCSV(String(rd.result));
-    if(!parsed || !parsed.rows.length){ alert("Could not read that CSV."); return; }
-    UP.rows = parsed.rows; UP.headers = parsed.headers;
-    UP._csv = String(rd.result);
-    UP.map = {};
-    FIELDS.forEach(function(fd){ UP.map[fd[0]] = guess(parsed.headers, fd[0]); });
-
-    // pressure unit: auto-detect, then let the engineer override
-    UP.unit = detectUnit();
-    el("unitSel").value = UP.unit;
-    el("unitRow").classList.add("on");
-    var hasDew = !!UP.map.dew_point_pressure;
-    el("unitHint").textContent = (hasDew ? "dew point found · " : "no dew column · ") + "auto-detected " + UP.unit;
-    var wrap = el("mapWrap");
-    wrap.style.display = "grid";
-    wrap.innerHTML = FIELDS.map(function(fd){
-      var opts = ['<option value="">—</option>'].concat(parsed.headers.map(function(h){
-        return '<option value="'+h+'"'+(UP.map[fd[0]]===h?" selected":"")+'>'+h+'</option>';
-      })).join("");
-      return '<div class="f"><label>'+fd[1]+'</label><select data-f="'+fd[0]+'">'+opts+'</select></div>';
-    }).join("");
-    wrap.querySelectorAll("select").forEach(function(s){
-      s.addEventListener("change", function(){ UP.map[s.getAttribute("data-f")] = s.value; });
-    });
-    el("applyUp").style.display = "inline-flex";
-  };
+  if(XLS_EXT.indexOf(ext) >= 0){
+    rd.onload = function(){
+      var csv = workbookToCSV(rd.result);
+      if(!csv){ alert("Could not read that workbook. If it is an old .xls or .xlsb file, re-save it as .xlsx and try again."); return; }
+      ingestText(csv, f.name);
+    };
+    rd.readAsArrayBuffer(f);
+    return;
+  }
+  rd.onload = function(){ ingestText(String(rd.result), f.name); };
   rd.readAsText(f);
 });
+
+
 
 el("applyUp").addEventListener("click", function(){
   if(!UP.rows) return;
@@ -2747,6 +3118,138 @@ function briefLift(w){
   return {html:html, say:say};
 }
 
+
+/* ================= DRIVE MECHANISM (pressure-based) =================
+   A solution gas drive exists only where reservoir pressure has fallen
+   BELOW the bubble point, so that dissolved gas is liberated and expands.
+   While pressure is still above Pb the reservoir is undersaturated and the
+   only drive is liquid/rock expansion and compaction - that is NOT a
+   solution gas drive. This function therefore classifies from the pressure
+   data itself and never from a dataset's own label.
+   Sources: SLB Defining Series "Reservoir Drive Mechanisms";
+            IHS Petra "Drive Configurations"; DrillingFormulas
+            "Solution Gas Drive Mechanism".                              */
+
+function driveEvidence(w){
+  var ms = w.monthly || [];
+  var pb = null, pbSrc = "none";
+  if(w._pb!==undefined && w._pb!==null && isFinite(w._pb)){ pb = w._pb; pbSrc = "measured"; }
+  else if(w.pb!==undefined && w.pb!==null && isFinite(w.pb)){ pb = w.pb; pbSrc = "dataset"; }
+  else { var p = pbOf(w); if(p){ pb = p.v; pbSrc = p.src; } }
+
+  var rp = [], bhp = [];
+  for(var i=0;i<ms.length;i++){
+    var m = ms[i];
+    if(m.rp!==null && m.rp!==undefined && isFinite(m.rp)) rp.push(m.rp);
+    if(m.bhp!==null && m.bhp!==undefined && isFinite(m.bhp)) bhp.push(m.bhp);
+  }
+  var below = 0;
+  if(pb!==null && rp.length){
+    for(var j=0;j<rp.length;j++){ if(rp[j] < pb) below++; }
+  }
+  var frac = rp.length ? below/rp.length : null;
+  var rpMin = rp.length ? Math.min.apply(null, rp) : null;
+  var rpMax = rp.length ? Math.max.apply(null, rp) : null;
+  var rpMed = rp.length ? median(rp) : null;
+  var bhpMin = bhp.length ? Math.min.apply(null, bhp) : null;
+  var bhpMax = bhp.length ? Math.max.apply(null, bhp) : null;
+  var bhpMed = bhp.length ? median(bhp) : null;
+
+  var g0 = firstValid(ms,"gor"), g1 = lastValid(ms,"gor");
+  var gor0 = g0 ? g0.v : null, gor1 = g1 ? g1.v : null;
+  var gorRise = (gor0 && gor1) ? (gor1-gor0)/gor0 : null;
+
+  return {pb:pb, pbSrc:pbSrc, rp:rp, rpMin:rpMin, rpMax:rpMax, rpMed:rpMed,
+          bhpMin:bhpMin, bhpMax:bhpMax, bhpMed:bhpMed,
+          below:below, n:rp.length, frac:frac, gor0:gor0, gor1:gor1, gorRise:gorRise};
+}
+
+function median(a){
+  var b = a.slice().sort(function(x,y){ return x-y; });
+  var m = Math.floor(b.length/2);
+  return b.length % 2 ? b[m] : (b[m-1]+b[m])/2;
+}
+
+/* returns {cls, label, why, tone} - tone: sgd | under | trans | unknown */
+function driveClass(w){
+  var e = driveEvidence(w);
+  var unit = (S.ds==="synthetic") ? "psi" : "bar";
+
+  /* --- no reservoir pressure at all: cannot be classified --- */
+  if(!e.n){
+    if(e.bhpMed!==null && e.pb!==null){
+      var r = e.bhpMed/e.pb;
+      if(r > 1.5){
+        return {cls:"not-confirmable", tone:"under",
+          label:"Not confirmable \u00b7 flowing BHP " + fmt(r,1) + "\u00d7 above Pb",
+          why:"This dataset carries no reservoir pressure, only flowing bottom-hole pressure. " +
+              "Flowing BHP is " + fmt(e.bhpMed,0) + " " + unit + " against an estimated bubble point of " +
+              fmt(e.pb,0) + " " + unit + " (" + fmt(r,1) + "\u00d7 above), so the fluid is undersaturated at " +
+              "the wellbore and no free gas is being liberated there. That is consistent with an " +
+              "undersaturated, pressure-supported reservoir \u2014 but flowing BHP is not reservoir " +
+              "pressure, so a solution gas drive can be neither confirmed nor excluded from this data."};
+      }
+      return {cls:"not-confirmable", tone:"unknown",
+        label:"Not confirmable \u00b7 no reservoir pressure",
+        why:"This dataset carries no reservoir pressure, only flowing bottom-hole pressure, so the " +
+            "pressure-versus-bubble-point test cannot be run."};
+    }
+    return {cls:"not-confirmable", tone:"unknown", label:"Not confirmable \u00b7 no pressure data",
+      why:"No reservoir pressure and no bottom-hole pressure are present for this well."};
+  }
+
+  if(e.pb===null){
+    return {cls:"not-confirmable", tone:"unknown", label:"Not confirmable \u00b7 no bubble point",
+      why:"No bubble point is available for this well, so the pressure-versus-bubble-point test cannot be run."};
+  }
+
+  var f = e.frac;
+  var pctBelow = Math.round(f*100);
+  var ratioMin = e.rpMin/e.pb, ratioMax = e.rpMax/e.pb;
+  var gorTxt = (e.gorRise===null) ? "" :
+    " Gas-oil ratio moved " + fmt(e.gor0,0) + " \u2192 " + fmt(e.gor1,0) + " scf/bbl (" +
+    (e.gorRise>=0?"+":"") + Math.round(e.gorRise*100) + "%).";
+
+  if(f === 0){
+    return {cls:"undersaturated", tone:"under",
+      label:"Undersaturated \u00b7 NOT solution gas drive",
+      why:"Reservoir pressure never falls below the bubble point: it runs " + fmt(e.rpMin,0) + "\u2013" +
+          fmt(e.rpMax,0) + " " + unit + " against Pb " + fmt(e.pb,0) + " " + unit + " (" +
+          fmt(ratioMin,2) + "\u2013" + fmt(ratioMax,2) + "\u00d7 Pb), so it is below Pb for 0% of the " +
+          "history. No gas is liberated, so there is no expanding-gas drive. The only natural energy is " +
+          "liquid and rock expansion with pore compaction, which recovers only a few percent of the oil " +
+          "in place. This well is NOT a solution gas drive." + gorTxt};
+  }
+  if(f < 0.25){
+    return {cls:"mostly-undersaturated", tone:"trans",
+      label:"Mostly undersaturated \u00b7 " + pctBelow + "% below Pb",
+      why:"Reservoir pressure is below the bubble point for only " + pctBelow + "% of the history (" +
+          fmt(e.rpMin,0) + "\u2013" + fmt(e.rpMax,0) + " " + unit + " against Pb " + fmt(e.pb,0) + " " + unit +
+          "). Gas is liberated only briefly, so the drive is dominated by undersaturated expansion and " +
+          "compaction rather than by gas expansion." + gorTxt};
+  }
+  if(f < 0.6){
+    return {cls:"transitional", tone:"trans",
+      label:"Transitional \u00b7 " + pctBelow + "% below Pb",
+      why:"Reservoir pressure crosses the bubble point partway through the history and sits below it for " +
+          pctBelow + "% of the months (" + fmt(e.rpMin,0) + "\u2013" + fmt(e.rpMax,0) + " " + unit +
+          " against Pb " + fmt(e.pb,0) + " " + unit + "). The well starts undersaturated and later " +
+          "develops a solution gas drive, so it is a mixed case rather than a clean example." + gorTxt};
+  }
+  return {cls:"solution-gas-drive", tone:"sgd",
+    label:"Solution gas drive \u00b7 " + pctBelow + "% below Pb",
+    why:"Reservoir pressure is below the bubble point for " + pctBelow + "% of the history (" +
+        fmt(e.rpMin,0) + "\u2013" + fmt(e.rpMax,0) + " " + unit + " against Pb " + fmt(e.pb,0) + " " + unit +
+        "), so dissolved gas is liberated and expands to drive oil toward the wellbore. This is a genuine " +
+        "solution gas drive." + gorTxt};
+}
+
+/* the dataset's own label, shown beside the pressure verdict so the two can be compared */
+function declaredType(w){
+  if(S.ds==="synthetic" && w.type) return w.type.replace(/_/g," ");
+  return null;
+}
+
 /* ---- 2. is this solution gas drive? ---- */
 function briefDrive(w){
   var ms = briefSeries(w);
@@ -2765,40 +3268,35 @@ function briefDrive(w){
   var gorRise = (gor0 && gor1) ? (gor1-gor0)/gor0 : 0;
   var verdict, say, detail;
 
-  if(S.ds==="synthetic" && w.type){
-    var t = w.type.replace(/_/g," ");
-    if(w.type==="solution_gas_drive"){
-      verdict = "Yes &mdash; labelled solution gas drive";
-      say = "The data shows a solution gas drive. This well is labelled solution gas drive in the dataset. ";
-    } else {
-      verdict = "No &mdash; labelled "+t;
-      say = "The data does not show a solution gas drive. This well is labelled "+t+". ";
-    }
-    detail = "GOR "+fmt(gor0,0)+" &rarr; "+fmt(gor1,0)+" scf/bbl &middot; WC "+pct(wc1,1);
-  } else if(pb && bhp1!==null && bhp1!==undefined && bhp1 > pb.v*1.5){
-    // reservoir pressure well above bubble point -> undersaturated, no free gas to expand
-    verdict = "No &mdash; undersaturated, water drive";
-    say = "The data does not show a solution gas drive. Bottom-hole pressure is about "+
-          Math.round(bhp1)+" bar against an estimated bubble point of "+Math.round(pb.v)+
-          " bar, so the reservoir sits well above bubble point and there is no free gas to expand. "+
-          "Water cut of "+Math.round((wc1||0)*100)+" percent points to water drive instead. ";
-    detail = "BHP "+fmt(bhp1,0)+" &gt; Pb "+fmt(pb.v,0)+" "+pb.unit+" &middot; WC "+pct(wc1,1);
-  } else if(wc1 !== null && wc1 !== undefined && wc1 > 0.5){
-    verdict = "No &mdash; water drive dominates";
-    say = "The data does not show a solution gas drive. Water cut reached "+Math.round(wc1*100)+
-          " percent while gas-oil ratio stayed near "+Math.round(gor1)+" standard cubic feet per barrel, "+
-          "so water influx is driving this well, not gas expansion. ";
-    detail = "WC "+pct(wc1,1)+" &middot; GOR "+fmt(gor0,0)+" &rarr; "+fmt(gor1,0);
-  } else if(gorRise > 0.25 && pb && bhp1!==null && bhp1!==undefined && bhp1 < pb.v){
-    verdict = "Yes &mdash; consistent with solution gas drive";
-    say = "The data is consistent with a solution gas drive. Gas-oil ratio rose "+
-          Math.round(gorRise*100)+" percent while bottom-hole pressure fell below the bubble point. ";
-    detail = "GOR +"+Math.round(gorRise*100)+"% &middot; BHP "+fmt(bhp1,0)+" &lt; Pb "+fmt(pb.v,0);
+  /* the pressure data decides the mechanism; the dataset label is only shown for comparison */
+  var dc = driveClass(w);
+  var decl = declaredType(w);
+  var declTxt = decl ? " The dataset labels this well <b>"+decl+"</b>." : "";
+  var mismatch = decl && (
+      (dc.cls==="solution-gas-drive" && decl!=="solution gas drive") ||
+      (dc.cls!=="solution-gas-drive" && decl==="solution gas drive"));
+  var flag = mismatch ? " <b style='color:var(--amber)'>The dataset label disagrees with the pressure data.</b>" : "";
+
+  if(dc.cls==="solution-gas-drive"){
+    verdict = "Yes &mdash; solution gas drive (pressure-confirmed)";
+    say = "The pressure data shows a solution gas drive. " + dc.why + declTxt + flag + " ";
+    detail = "Pr " + fmt(dc.rpMin,0) + "&ndash;" + fmt(dc.rpMax,0) + " vs Pb " + fmt(dc.pb,0) +
+             " &middot; " + Math.round(dc.frac*100) + "% below Pb";
+  } else if(dc.cls==="not-confirmable"){
+    verdict = "Not confirmable from this data";
+    say = dc.why + declTxt + " ";
+    detail = (dc.bhpMed!==null ? "BHP " + fmt(dc.bhpMed,0) : "no BHP") +
+             (dc.pb!==null ? " vs Pb " + fmt(dc.pb,0) : "");
+  } else if(dc.cls==="undersaturated"){
+    verdict = "No &mdash; undersaturated, not a solution gas drive";
+    say = dc.why + declTxt + flag + " ";
+    detail = "Pr " + fmt(dc.rpMin,0) + "&ndash;" + fmt(dc.rpMax,0) + " &gt; Pb " + fmt(dc.pb,0) +
+             " &middot; 0% below Pb";
   } else {
-    verdict = "Inconclusive on this data";
-    say = "The data is inconclusive on the drive mechanism. Gas-oil ratio moved only "+
-          Math.round(gorRise*100)+" percent and water cut is "+Math.round((wc1||0)*100)+" percent. ";
-    detail = "GOR "+fmt(gor0,0)+" &rarr; "+fmt(gor1,0)+" &middot; WC "+pct(wc1,1);
+    verdict = "Partly &mdash; " + dc.label;
+    say = dc.why + declTxt + flag + " ";
+    detail = "Pr " + fmt(dc.rpMin,0) + "&ndash;" + fmt(dc.rpMax,0) + " vs Pb " + fmt(dc.pb,0) +
+             " &middot; " + Math.round(dc.frac*100) + "% below Pb";
   }
   if(pb) detail += " &middot; Pb "+fmt(pb.v,0)+" "+pb.unit+(pb.src==="est."?" est.":"");
   return {html:verdict+"<br><span style='opacity:.7'>"+detail+"</span>", say:say};
@@ -2988,8 +3486,8 @@ if(!VOICE.supported){
 }
 
 /* ================= TOOL PANELS ================= */
-var TOOLS = ["tPred","tRep","t3d","tSheet","tHist","tCred"];
-var RAILBTN = {tPred:"railPred", tRep:"railRep", t3d:"rail3d", tSheet:"railSheet", tHist:"railHist", tCred:"railCred"};
+var TOOLS = ["tPred","tRep","t3d","tSheet","tHist","tCred","tLimits"];
+var RAILBTN = {tPred:"railPred", tRep:"railRep", t3d:"rail3d", tSheet:"railSheet", tHist:"railHist", tCred:"railCred", tLimits:"railLimits"};
 
 function openTool(id){
   TOOLS.forEach(function(t){
@@ -3004,6 +3502,7 @@ function openTool(id){
   if(id==="tSheet") openSheet();
   if(id==="tHist") renderHist();
   if(id==="tCred") renderCred();
+  if(id==="tLimits") renderLimits();
 }
 function closeTool(id){
   el(id).classList.remove("on");
@@ -3020,6 +3519,7 @@ el("rail3d").addEventListener("click", function(){ openTool("t3d"); });
 el("railSheet").addEventListener("click", function(){ openTool("tSheet"); });
 el("railHist").addEventListener("click", function(){ openTool("tHist"); });
 el("railCred").addEventListener("click", function(){ openTool("tCred"); });
+el("railLimits").addEventListener("click", function(){ openTool("tLimits"); });
 
 /* ================= THEME (dark / light) ================= */
 var THEME_KEY = "lw-theme";
@@ -3876,18 +4376,13 @@ function r3dSetIndex(i){
 }
 
 function driveLabel(w, ms){
-  if(S.ds==="synthetic" && w.type) return w.type.replace(/_/g," ");
-  var last = ms[ms.length-1];
-  var wc = last.wc===null||last.wc===undefined?0:last.wc;
-  var p = pbOf(w);
-  var bhp = null;
-  for(var i=ms.length-1;i>=0;i--){
-    if(ms[i].bhp!==null && ms[i].bhp!==undefined){ bhp = ms[i].bhp; break; }
-  }
-  if(p && bhp!==null && bhp > p.v*1.5) return "undersaturated \u00b7 water drive";
-  if(wc > 0.5) return "water drive";
-  if(p && bhp!==null && bhp < p.v) return "solution gas drive";
-  return "mixed / inconclusive";
+  /* pressure-based, never the dataset's own label */
+  var dc = driveClass(w);
+  if(dc.cls==="solution-gas-drive") return "solution gas drive";
+  if(dc.cls==="undersaturated") return "undersaturated \u00b7 not solution gas drive";
+  if(dc.cls==="mostly-undersaturated") return "mostly undersaturated";
+  if(dc.cls==="transitional") return "transitional \u00b7 mixed drive";
+  return "not confirmable";
 }
 
 function r3dLoop(){
@@ -4015,6 +4510,17 @@ function renderCred(){
     var now = new Date().getFullYear();
     y.textContent = (now > 2026) ? ("2026\u2013" + now) : "2026";
   }
+}
+
+function renderLimits(){
+  var sub = el("limSub");
+  if(!sub) return;
+  var nW = 0, nR = 0;
+  try{
+    nW = (DASH.volve && DASH.volve.wells) ? DASH.volve.wells.length : 0;
+    nR = (DASH.synthetic && DASH.synthetic.wells) ? DASH.synthetic.wells.length : 0;
+  }catch(e){}
+  sub.textContent = nW + " Volve wells \u00b7 " + nR + " synthetic wells \u00b7 no transition labels";
 }
 
 /* ---------------- floating AI chat ---------------- */
@@ -5004,6 +5510,18 @@ fillWells();
 fillDates();
 renderAll();
 BOOTED = true;
+
+/* expose the drive-mechanism engine so the classification can be inspected
+   and cross-checked against the source data from the console */
+window.LW = {
+  driveEvidence: driveEvidence,
+  driveClass: driveClass,
+  declaredType: declaredType,
+  driveLabel: driveLabel,
+  pbOf: pbOf,
+  state: function(){ return S; },
+  upload: function(){ return UP; }
+};
 })();
 </script>
 </body>

@@ -221,6 +221,8 @@ python -m http.server 8000 --directory dashboard
 
 **Live site:** <https://wizzy-pixel-ui.github.io/GROUP-project-ML/>
 
+The dashboard source in this folder is **v17**. Earlier versions (v1–v16) are kept as separate static builds and are not part of this repository.
+
 The live site is published by `.github/workflows/pages.yml`, which uploads `dashboard/` as the Pages artifact on every push to `main` that touches `dashboard/` (or on manual dispatch). GitHub Pages is configured with **Source: GitHub Actions**, so there is no `gh-pages` branch to maintain and no build step in the workflow.
 
 It is a **presentation layer over results already computed by this repository**. It does not retrain models, re-fit Arps curves or recompute metrics in the browser; it displays the numbers produced by `src/sgd_ml/` and stored in `reports/arps_comparison/`. Where a figure is a model-fit diagnostic rather than a forecast-accuracy claim, the dashboard labels it as such.
@@ -233,7 +235,7 @@ It is a **presentation layer over results already computed by this repository**.
 | `dashboard/data/assistant_ai.js` | 43 KB | Ursula's answer engine: live-data queries, optional model calls, Wikipedia search. |
 | `dashboard/data/sheet_volve.js` | 3.0 MB | The Volve daily producer CSV, embedded verbatim for the sheet view. |
 | `dashboard/data/sheet_synthetic.js` | 639 KB | The synthetic labelled well-month CSV, embedded verbatim. |
-| `dashboard/vendor/` | 603 KB | Chart.js, the zoom plugin, Hammer.js and jsPDF, vendored locally so the page works offline. |
+| `dashboard/vendor/` | 1.5 MB | Chart.js, the zoom plugin, Hammer.js, jsPDF and SheetJS, vendored locally so the page works offline and Excel/ODS uploads need no CDN. |
 | `dashboard/assets/` | 93 KB | UMaT crest and logo, and the Ursula icon (transparent PNG). |
 
 The two embedded datasets are **byte-identical** to `data/processed/volve_daily_producers.csv` and `data/synthetic/demo_well_monthly.csv`; they are duplicated only so the page can run from a static host without a fetch to the repository.
@@ -283,12 +285,80 @@ A clock button lists every dataset: the two built-ins, which are always availabl
 
 Uploads are stored in **this browser's `localStorage`**, capped at 4.2 MB with the oldest dropped first. This is browser storage, not a cloud service: uploads survive reloads and restarts on the same device, but they do not follow you to another browser or another machine, and clearing site data removes them. The panel states this in the interface rather than implying a server. A shared, multi-device store would need a backend, which this static dashboard does not have.
 
+### Drive mechanism — pressure vs bubble point
+
+A card on the overview shows, for **every well in the selected dataset**, the pressure evidence behind its drive classification:
+
+| Column | What it shows |
+|---|---|
+| Well | The well identifier. |
+| Pr min–max (psi) / BHP min–max (bar) | Reservoir pressure range for the synthetic set; flowing bottom-hole pressure range for Volve, which records no reservoir pressure. |
+| Pb | The bubble point, with its source labelled — `from dataset` for the synthetic set, `Standing est.` for Volve. |
+| Median / Pb | The pressure-to-bubble-point ratio. Above 1.0 means undersaturated. |
+| % below Pb | The share of the well's history spent below the bubble point. This is the number that decides the verdict. |
+| Pressure verdict | `solution gas drive`, `transitional`, `mostly undersaturated`, `undersaturated`, or `not confirmable`. |
+| Dataset label | The dataset's own `reservoir_type`, shown beside the verdict so the two can be compared. A ⚠ marks a disagreement. |
+| Evidence | The full sentence explaining the verdict, with the actual pressures. |
+
+The **evidence** button toggles the last column. The classification is computed in the browser from the loaded data by `driveClass()`, which is exposed as `window.LW.driveClass` so it can be inspected from the console.
+
+**What the pressure data actually says.**
+
+- **Synthetic (36 wells).** 5 wells are genuine solution gas drives (below $$P_b$$ for 60–76 % of their history), 15 are undersaturated (never below $$P_b$$), 5 are mostly undersaturated, and 11 are transitional. **6 wells carry a `reservoir_type` label that disagrees with their own pressure data** — including `SYN-012`, labelled `solution_gas_drive` while its reservoir pressure stays 1.18–1.94× above $$P_b$$ for the entire history, and `SYN-004`, `SYN-013` and `SYN-024`, labelled `gas_cap` while sitting below $$P_b$$ for 65–76 % of their history. The dashboard flags each one rather than repeating the label.
+- **Volve (6 wells).** The workbook records **no reservoir pressure**, only flowing bottom-hole pressure. Flowing BHP is 3.7–4.7× the Standing-estimated bubble point, so the fluid is undersaturated at the wellbore and no free gas is being liberated there — consistent with an undersaturated, water-injection-supported field. But flowing BHP is not reservoir pressure, so **no drive mechanism can be confirmed for Volve from this data**, and the dashboard says exactly that instead of guessing. Well `15/9-F-5` has no BHP at all.
+
+### Engineering limits
+
+An exclamation-mark button in the navigation rail opens a panel listing everything this work does **not** cover or cannot be trusted for, grouped into four cards — **project**, **dashboard**, **model** and **research** limits — plus a closing card on what would remove them. It is the honest boundary of the project, and it is deliberately blunt:
+
+- No dated natural-flow → artificial-lift transition labels exist in any dataset we hold, so the project's target question has no ground truth.
+- The Volve workbook records no lift status at all, and Volve is not a solution-gas-drive dataset.
+- The synthetic set is generated from simplified formulas, not simulated.
+- The bubble point is estimated by the Standing correlation, not measured, so a different fluid would give a different drive verdict.
+- Volve has no reservoir pressure, so its drive mechanism cannot be confirmed.
+- Every reported $$R^2$$ is negative; HGB loses to a persistence baseline; the lift classifier was trained on synthetic data and misses 19 of 25 real Volve lift events.
+- Data history is browser storage, not a cloud service.
+- Do not use this work alone for production, workover or equipment decisions.
+
+### File upload
+
+The upload panel accepts far more than CSV. The file picker and the drop zone take:
+
+| Type | Extensions |
+|---|---|
+| Delimited text | `.csv`, `.tsv`, `.tab`, `.txt`, `.dat`, `.psv` |
+| JSON | `.json` — an array of objects, or an object holding one |
+| Excel | `.xlsx`, `.xlsm`, `.xlsb`, `.xls` |
+| OpenDocument | `.ods` |
+
+Text files are parsed with **delimiter sniffing**, so a tab-, semicolon- or pipe-separated file is read correctly without being renamed. Excel and ODS files are read with a **vendored SheetJS build** (`dashboard/vendor/xlsx.full.min.js`, Apache-2.0), so the page still needs no CDN and no network. JSON is flattened to a table from the union of its object keys. Every format then flows into the same column-mapping, unit-detection and chart pipeline as before.
+
 ### What the dashboard does not do
 
 - It does not retrain or re-fit anything; it displays results computed by the Python code in this repository.
 - It does not confirm that natural flow is inadequate, and it does not recommend a lift method. The lift screen is the same deterministic rules screen described above, not a model.
 - The 3D view is a schematic driven by the selected well's data, not a reservoir simulator.
 - The assistant's live-data and knowledge-base tiers are retrieval, not generation: they return computed figures and written answers, and they say so when a question is outside their coverage.
+
+## Solution gas drive — the corrected physics
+
+This section corrects an error in an earlier draft of this README. The earlier text described the first stage of a solution gas drive as "reservoir pressure above the bubble point, all gas stays dissolved". **That is wrong.** A solution gas drive does not exist at all while pressure is above the bubble point.
+
+**The precondition.** A solution gas drive requires reservoir pressure to have fallen **below the bubble point** $$P_b$$, so that dissolved gas is liberated and can expand. While pressure is still above $$P_b$$ the reservoir is **undersaturated**: there is no free gas, and the only natural energy is the expansion of oil and connate water plus pore compaction. Because the compressibility of oil and rock is very small, that stage recovers only a fraction of a percent to a few percent of the oil in place. Pressure above the bubble point is therefore **undersaturated expansion, not a solution gas drive**. The drive begins the moment pressure crosses $$P_b$$.
+
+**Once pressure is below $$P_b$$, the drive develops in three stages:**
+
+| Stage | What happens | Produced GOR |
+|---|---|---|
+| **1. Gas evolves but cannot yet flow** | Pressure has just dropped below $$P_b$$, so gas starts coming out of solution. The bubbles are still below the **critical gas saturation**, so they are trapped and immobile. Pressure falls quickly because the gas is not yet helping. | **Dips slightly** — the gas is not yet reaching the well |
+| **2. Gas becomes mobile — the main drive** | Once gas saturation passes the critical value, free gas flows and **expands dramatically** as pressure continues to fall. Gas is highly compressible, so a small pressure drop releases a large volume. This expanding gas is what pushes oil toward the wellbore, and it is where most of the energy comes from. | **Rises sharply** |
+| **3. Gas channels through and the drive dies** | The gas becomes the mobile phase and breaks through. Reservoir pressure drops sharply with the gas, the remaining energy is spent, and recovery stops. | **Peaks, then declines** while oil production falls away |
+
+Typical recovery for a solution gas drive is only **5–30 %** of the original oil in place, which is why pressure maintenance by water or gas injection is used to keep pressure above $$P_b$$ where possible.
+
+**Why this matters for our project.** The drive mechanism must be read from the pressure data, not from a label. A well whose reservoir pressure never falls below $$P_b$$ is undersaturated and is **not** a solution gas drive, whatever a dataset calls it. The dashboard now classifies every well this way and shows the pressure evidence behind each verdict.
+
+**Sources.** SLB, *The Defining Series: Reservoir Drive Mechanisms*; IHS Markit Petra, *Drive Configurations*; DrillingFormulas, *Solution Gas Drive Mechanism*; OnePetro, *Oil Reservoir Primary Drive Mechanisms*.
 
 ## What information we need for an artificial-lift assessment
 

@@ -350,13 +350,15 @@ window.AIKB = (function () {
     title: "Solution gas drive",
     answer:
       "Oil at reservoir pressure holds dissolved gas, like carbonated drink under pressure. The pressure at which gas starts to come out of solution is the <b>bubble point</b>." +
-      "<br><br><b>Solution gas drive</b> (also called depletion drive or internal gas drive) works in three stages:" +
+      "<br><br><b>The precondition \u2014 and the mistake to avoid.</b> A solution gas drive exists <b>only where reservoir pressure has fallen below the bubble point</b>. While pressure is still above P<sub>b</sub> the reservoir is <b>undersaturated</b>: no free gas exists, and the only natural energy is the expansion of oil and connate water plus pore compaction. Because those compressibilities are very small, that stage recovers only a fraction of a percent to a few percent of the oil in place. <b>Pressure above the bubble point is therefore not a solution gas drive at all</b> \u2014 it is undersaturated expansion. The drive begins the moment pressure crosses P<sub>b</sub>." +
+      "<br><br><b>Once pressure is below P<sub>b</sub>, the drive develops in three stages:</b>" +
       "<ul>" +
-      "<li><b>1. Above the bubble point.</b> Reservoir pressure is above P<sub>b</sub>. All gas stays dissolved. Oil expands slightly as pressure falls — this is weak, because oil is nearly incompressible. Recovery is poor at this stage.</li>" +
-      "<li><b>2. At the bubble point.</b> Pressure reaches P<sub>b</sub>. The first bubbles form.</li>" +
-      "<li><b>3. Below the bubble point.</b> Gas comes out of solution and <b>expands dramatically</b> as pressure continues to fall. Gas is highly compressible, so a small pressure drop releases a large volume. This expanding gas pushes oil toward the wellbore. <b>This is where most of the energy comes from.</b></li>" +
+      "<li><b>1. Gas evolves but cannot yet flow.</b> Pressure has just dropped below P<sub>b</sub>, so gas starts coming out of solution. The liberated bubbles are still below the <b>critical gas saturation</b>, so they are trapped and immobile. Because the gas is not yet reaching the well, the produced gas-oil ratio <b>dips slightly</b> at first. Pressure falls quickly because the gas is not yet helping.</li>" +
+      "<li><b>2. Gas becomes mobile \u2014 the main drive.</b> Once gas saturation passes the critical value, free gas flows and <b>expands dramatically</b> as pressure continues to fall. Gas is highly compressible, so a small pressure drop releases a large volume. This expanding gas is what pushes oil toward the wellbore, and it is <b>where most of the energy comes from</b>. The produced gas-oil ratio <b>rises sharply</b>.</li>" +
+      "<li><b>3. Gas channels through and the drive dies.</b> The gas becomes the mobile phase and breaks through, so the produced gas-oil ratio <b>peaks and then declines</b> while oil production falls away. Reservoir pressure drops sharply with the gas, the remaining energy is spent, and recovery stops. Typical recovery for a solution gas drive is only <b>5\u201330 %</b> of the original oil in place.</li>" +
       "</ul>" +
-      "<span class='src'>Source: README §4.1</span>"
+      "<b>Why this matters for our project:</b> the classification must come from the pressure data, not from a label. A well whose reservoir pressure never falls below P<sub>b</sub> is undersaturated and is <b>not</b> a solution gas drive, whatever the dataset calls it." +
+      "<span class='src'>Sources: SLB Defining Series \u2014 Reservoir Drive Mechanisms; IHS Petra \u2014 Drive Configurations; DrillingFormulas \u2014 Solution Gas Drive Mechanism</span>"
   },
   {
     id: "sgd_why",
@@ -389,7 +391,7 @@ window.AIKB = (function () {
       "<b>The vertical axis is pressure, not depth.</b> High pressure at the bottom, low at the top, scaled to each well's own BHP and P<sub>b</sub>. This is the only way the plane stays inside the block when the two are far apart." +
       "<br><br><b>Two contrasting cases, both correct:</b>" +
       "<ul>" +
-      "<li><b>Synthetic solution-gas-drive well:</b> BHP <span class='num'>1,059 psi</span>, P<sub>b</sub> <span class='num'>2,499 psi</span>. BHP is <i>below</i> bubble point, so a <b>31.7 % gas cap</b> forms and the label reads <b>\"solution gas drive\"</b>. This is the mechanism in action.</li>" +
+      "<li><b>A synthetic well that is genuinely below P<sub>b</sub>:</b> where reservoir pressure sits under the bubble point for most of the history, a gas cap forms and the label reads <b>\"solution gas drive\"</b>. This is the mechanism in action. Note that the dataset's own <code>reservoir_type</code> column is <b>not</b> used for this \u2014 the pressure data decides, and the two disagree for several synthetic wells.</li>" +
       "<li><b>Volve 15/9-F-12:</b> BHP <span class='num'>273 bar</span>, P<sub>b</sub> <span class='num'>58 bar</span>. BHP is <b>4.7× above</b> bubble point, so there is <b>no free gas</b> — 0.0 % gas cap — and the label reads <b>\"undersaturated · water drive\"</b>. That is the physics, not a missing feature.</li>" +
       "</ul>" +
       "<b>Say this plainly if asked:</b> <i>\"The 3D view is a schematic, not a simulator. It shows the direction the reservoir is moving, not absolute volumes. On Volve there is no gas cap because the pressure is still well above bubble point — the field is water-injection supported, not solution-gas driven.\"</i>" +
@@ -717,7 +719,7 @@ window.AIKB = (function () {
       "<b>What it shows.</b> An animated 3D block driven by the selected well's data. Drag to rotate, wheel to zoom, scrub the timeline or press Play." +
       "<br><br><b>Elements:</b> gas cap (amber, with rising bubbles) · oil zone (green, droplets migrating to the wellbore) · water zone (violet, influx arrows) · bubble-point plane (translucent, with a marker where it crosses the wellbore) · perforated interval (tick marks at flowing BHP) · live HUD (free gas %, oil rate, water cut)." +
       "<br><br><b>How to read it.</b> The vertical axis is <b>pressure, not depth</b>. The plane is the bubble point. If the perforations sit <b>above</b> the plane in pressure terms, there is no free gas. If they sit <b>below</b>, gas is breaking out and the gas cap grows." +
-      "<br><br><b>Conclusion to draw.</b> <i>\"On the synthetic solution-gas-drive well, BHP 1,059 psi is below P<sub>b</sub> 2,499 psi, so a 31.7 % gas cap forms — that is solution gas drive. On Volve F-12, BHP 273 bar is 4.7× above P<sub>b</sub> 58 bar, so there is no gas cap at all — the field is undersaturated and water-driven.\"</i>" +
+      "<br><br><b>Conclusion to draw.</b> <i>\"A solution gas drive needs reservoir pressure below the bubble point. On the synthetic wells where pressure sits under P<sub>b</sub> for most of the history, a gas cap forms \u2014 that is solution gas drive. On Volve, flowing BHP is about 4.7\u00d7 the estimated bubble point, so there is no free gas at the wellbore \u2014 but Volve records no reservoir pressure, so its drive mechanism cannot be confirmed from this data at all.\"</i>" +
       "<br><br><b>Caveat.</b> Schematic, not a simulator. 2D canvas projection, not WebGL. Layer sizes scaled from water cut and BHP/P<sub>b</sub>, not solved from flow equations." +
       "<span class='src'>Source: README §7.13</span>"
   },
