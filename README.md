@@ -221,7 +221,7 @@ python -m http.server 8000 --directory dashboard
 
 **Live site:** <https://wizzy-pixel-ui.github.io/GROUP-project-ML/>
 
-The dashboard source in this folder is **v17**. Earlier versions (v1–v16) are kept as separate static builds and are not part of this repository.
+The dashboard source in this folder is **v18**. Earlier versions (v1–v17) are kept as separate static builds and are not part of this repository.
 
 The live site is published by `.github/workflows/pages.yml`, which uploads `dashboard/` as the Pages artifact on every push to `main` that touches `dashboard/` (or on manual dispatch). GitHub Pages is configured with **Source: GitHub Actions**, so there is no `gh-pages` branch to maintain and no build step in the workflow.
 
@@ -235,10 +235,48 @@ It is a **presentation layer over results already computed by this repository**.
 | `dashboard/data/assistant_ai.js` | 43 KB | Ursula's answer engine: live-data queries, optional model calls, Wikipedia search. |
 | `dashboard/data/sheet_volve.js` | 3.0 MB | The Volve daily producer CSV, embedded verbatim for the sheet view. |
 | `dashboard/data/sheet_synthetic.js` | 639 KB | The synthetic labelled well-month CSV, embedded verbatim. |
+| `dashboard/data/injection.js` | 11 KB | Monthly water-injection volumes, aggregated from the raw Volve workbook's injector rows. |
 | `dashboard/vendor/` | 1.5 MB | Chart.js, the zoom plugin, Hammer.js, jsPDF and SheetJS, vendored locally so the page works offline and Excel/ODS uploads need no CDN. |
 | `dashboard/assets/` | 93 KB | UMaT crest and logo, and the Ursula icon (transparent PNG). |
 
 The two embedded datasets are **byte-identical** to `data/processed/volve_daily_producers.csv` and `data/synthetic/demo_well_monthly.csv`; they are duplicated only so the page can run from a static host without a fetch to the repository.
+
+### Water and gas injection
+
+The dashboard charts **water injection** and states plainly that **gas injection is not in the data**.
+
+**Water injection is real and is charted.** The processed CSV in `data/processed/` contains only producer rows (`WELL_TYPE=OP`), so it has no injection. The raw workbook `data/raw/volve/Volve production data.xlsx` does: its daily sheet holds **6,491 injector rows** across three wellbores, and `BORE_WI_VOL` carries **5,706 non-null values totalling 30,330,133.5 source units** over **103 months (2008-03 to 2016-09)**. Two wells actually inject: `15/9-F-4` (16.24 M) and `15/9-F-5` (14.09 M). `dashboard/data/injection.js` is that aggregation, built directly from the workbook.
+
+**Gas injection is not charted, because there is nothing to chart.** The workbook has a `GI` column in its monthly sheet, but **0 of 530 rows** carry a value — every cell is `NULL`. The synthetic dataset has no injection columns at all. Rather than draw an empty or invented series, the dashboard shows a card explaining what is missing and what would be needed to chart it: gas injection rate per injector well, dated monthly, plus which wells are gas injectors.
+
+**Units are deliberately not converted.** The repository's own `docs/volve_data_and_license.md` says source units must be confirmed against the Equinor field dictionary before conversion, and that has not been done. The chart therefore labels its axis **"source units"** rather than claiming bbl or Sm³.
+
+### Chart types and animation
+
+The dashboard is not a wall of line charts. It mixes:
+
+| Chart | Type | What it answers |
+|---|---|---|
+| Lift window | line | When does oil fall below the economic limit? |
+| PT | scatter | Where is the bubble point on the pressure–temperature plane? |
+| Pressure state | line | Is the well above or below its bubble point? |
+| Water injection | area line | How much water was pumped in, and when? |
+| Oil by well | **bar** | Which wells produced the most oil? |
+| How fast wells decline | **histogram** | How are wells distributed by annual decline rate? |
+| Where the oil came from | **donut** | What share of field oil came from each well? |
+| What is coming out | **pie** | How do oil, gas and water compare in total volume? |
+| Pressure vs bubble point | **area** | Where does reservoir pressure cross the bubble point? |
+| Live pressure frequency | **canvas equaliser** | Which pressure bands dominate this well's history? |
+
+**Every chart has its own play/pause button.** A chart plays by revealing its data progressively — a line draws itself left to right, a bar grows from zero, a donut sweeps round — then holds and loops. Pausing freezes it exactly where it is; the button icon switches between ❚❚ and ▶ and `aria-pressed` tracks the state. The frequency chart runs on its own `requestAnimationFrame` loop with a sweeping playhead, and its button pauses that loop.
+
+### Live pressure frequency chart
+
+A music-style equaliser for pressure. The well's pressure history is binned into **28 bands** between its minimum and maximum; each bar's height is how many readings fall in that band, so the tallest bar is the most common pressure. A playhead sweeps across the bands and lights them as it passes, and the HUD shows the current band index. It follows the selected well and dataset: for Volve it reads **flowing bottom-hole pressure**, for the synthetic set **reservoir pressure**, and the caption names which.
+
+### Plain-English labels
+
+Every chart carries a one-sentence subtitle written for a non-specialist — for example *"Water pumped into the reservoir to hold pressure up. More water in usually means more oil out."* The engineering detail is still in the tooltips, the tags and the tables; the subtitles are there so a reader who is not a petroleum engineer can follow the page.
 
 ### Ursula — the floating assistant
 

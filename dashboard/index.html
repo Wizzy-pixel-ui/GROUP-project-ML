@@ -368,7 +368,45 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
 .chd .mini:hover{color:var(--blue)}
 .chd .mini.on{box-shadow:var(--inset-sm);color:var(--blue)}
 .cw{position:relative;width:100%}
-.h180{height:180px}.h210{height:210px}.h240{height:240px}.h260{height:260px}.h300{height:300px}
+.h180{height:180px}.h210{height:210px}.h240{height:240px}.h260{height:260px}.h300{height:300px}.h200{height:200px}.h230{height:230px}
+
+/* ---------- plain-English subtitle under each chart title ---------- */
+.csub{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.35;margin:-4px 0 9px;max-width:62ch}
+
+/* ---------- per-chart play / pause ---------- */
+.chd .mini.play{
+  min-width:30px;padding:4px 7px;font-size:10px;letter-spacing:.02em;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+}
+.chd .mini.play.on{box-shadow:var(--inset-sm);color:var(--cyan)}
+.chd .mini.play .pp{font-size:9px;line-height:1}
+
+/* ---------- injection / no-data cards ---------- */
+.nodata{
+  display:flex;flex-direction:column;gap:7px;justify-content:center;
+  height:100%;padding:6px 2px;
+}
+.nodata .nd-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--amber)}
+.nodata .nd-h .nd-i{
+  width:22px;height:22px;border-radius:7px;flex:0 0 22px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surf);box-shadow:var(--raise-xs);font-size:12px;font-weight:900;
+}
+.nodata p{margin:0;font-size:10.8px;line-height:1.5;color:var(--muted);font-weight:600}
+.nodata .nd-need{
+  font-size:10.2px;font-weight:700;color:var(--ink2);
+  background:var(--surf2);box-shadow:var(--inset-sm);border-radius:9px;padding:7px 9px;
+}
+
+/* ---------- frequency chart ---------- */
+.freqwrap{position:relative;width:100%;height:200px}
+.freqwrap canvas{width:100%;height:100%;display:block}
+.freqhud{
+  position:absolute;top:6px;right:8px;display:flex;gap:6px;align-items:center;
+  font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;
+}
+.freqhud .lv{color:var(--cyan)}
+.freqnote{font-size:10px;font-weight:600;color:var(--dim);margin-top:6px}
 
 /* ---------- lift screen ---------- */
 .screen{display:flex;flex-direction:column;gap:8px}
@@ -1195,7 +1233,9 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
           <span class="tag" id="tLiftTag">Arps vs economic limit</span>
           <div class="grow"></div>
           <button class="mini on" data-zoom="lift">zoom</button>
+          <button class="mini play on" data-play="cLift" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
         </div>
+        <p class="csub">Oil rate falling over time, with the fitted decline curve. The red line is the point where a well can no longer lift its own oil.</p>
         <div class="cw h300"><canvas id="cLift"></canvas></div>
         <div class="legend" id="lLift"></div>
       </div>
@@ -1211,7 +1251,9 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
           <span class="tag" id="tPTTag">measured</span>
           <div class="grow"></div>
           <button class="mini on" id="pvtBtn" title="Standing correlation, assumed API 35 / gas SG 0.8">PVT est.</button>
+          <button class="mini play on" data-play="cPT" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
         </div>
+        <p class="csub">Pressure against temperature. The marker is the bubble point &mdash; below it, gas starts bubbling out of the oil.</p>
         <div class="cw h260"><canvas id="cPT"></canvas></div>
         <div class="legend" id="lPT"></div>
       </div>
@@ -1222,7 +1264,9 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
           <span class="tag" id="tPSTag">bubble point</span>
           <div class="grow"></div>
           <button class="mini on" data-zoom="ps">zoom</button>
+          <button class="mini play on" data-play="cPS" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
         </div>
+        <p class="csub">Is the well above or below its bubble point? Below means the reservoir is running out of natural push.</p>
         <div class="cw h260"><canvas id="cPS"></canvas></div>
         <div class="legend" id="lPS"></div>
       </div>
@@ -1239,7 +1283,8 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
       </div>
 
       <div class="card c4" style="--i:4">
-        <div class="chd"><h3>Model quality</h3><span class="tag">held-out wells</span></div>
+        <div class="chd"><h3>Model quality</h3><span class="tag">held-out wells</span><div class="grow"></div><button class="mini play on" data-play="cRoc" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button></div>
+        <p class="csub">How well the lift predictor separates wells that needed a pump from those that did not. The diagonal is a coin flip.</p>
         <div class="cw h180"><canvas id="cRoc"></canvas></div>
         <div class="legend" id="lRoc"></div>
       </div>
@@ -1255,13 +1300,113 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
       </div>
 
       <div class="card c6" style="--i:7">
-        <div class="chd"><h3>Water cut &amp; GOR</h3><span class="tag">field</span></div>
+        <div class="chd"><h3>Water cut &amp; GOR</h3><span class="tag">field</span><div class="grow"></div><button class="mini play on" data-play="cWC" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button></div>
+        <p class="csub">How much of what comes up is water, and how much gas comes with each barrel of oil.</p>
         <div class="cw h210"><canvas id="cWC"></canvas></div>
       </div>
 
       <div class="card c6" style="--i:8">
         <div class="chd"><h3>Well ranking</h3><span class="tag" id="tRankTag">by oil</span></div>
         <div style="overflow-x:auto"><table class="tbl" id="rankTbl"></table></div>
+      </div>
+
+      <!-- ============ v18: injection, varied chart types, frequency ============ -->
+
+      <div class="card c6" style="--i:9">
+        <div class="chd">
+          <h3>Water injection</h3>
+          <span class="tag" id="tWI">Volve &middot; 2 injectors</span>
+          <div class="grow"></div>
+          <button class="mini play on" data-play="cWI" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
+        </div>
+        <p class="csub">Water pumped <em>into</em> the reservoir to hold pressure up. More water in usually means more oil out.</p>
+        <div class="cw h230"><canvas id="cWI"></canvas></div>
+        <div class="legend" id="lWI"></div>
+      </div>
+
+      <div class="card c6" style="--i:10">
+        <div class="chd">
+          <h3>Gas injection</h3>
+          <span class="tag" id="tGI">not in data</span>
+        </div>
+        <p class="csub">Gas pumped back into the reservoir. Checked both datasets &mdash; the column exists but is empty.</p>
+        <div class="cw h230">
+          <div class="nodata">
+            <div class="nd-h"><span class="nd-i">!</span>No gas-injection data</div>
+            <p>The Volve workbook has a <strong>GI</strong> column and the daily sheet has <strong>BORE_WI_VOL</strong>, but every gas-injection value is <strong>NULL</strong> (0 of 530 monthly rows). The synthetic set has no injection columns at all.</p>
+            <div class="nd-need">To chart it we would need: gas injection rate per injector well, dated monthly, plus which wells are gas injectors.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card c6" style="--i:11">
+        <div class="chd">
+          <h3>Oil by well</h3>
+          <span class="tag">bar &middot; share of field</span>
+          <div class="grow"></div>
+          <button class="mini play on" data-play="cBar" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
+        </div>
+        <p class="csub">Which wells did the heavy lifting. Two wells made most of the oil.</p>
+        <div class="cw h230"><canvas id="cBar"></canvas></div>
+      </div>
+
+      <div class="card c6" style="--i:12">
+        <div class="chd">
+          <h3>How fast wells decline</h3>
+          <span class="tag">histogram</span>
+          <div class="grow"></div>
+          <button class="mini play on" data-play="cHist" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
+        </div>
+        <p class="csub">Each bar counts wells by how steeply their oil falls per year. Taller bar = more wells at that rate.</p>
+        <div class="cw h230"><canvas id="cHist"></canvas></div>
+      </div>
+
+      <div class="card c4" style="--i:13">
+        <div class="chd">
+          <h3>Where the oil came from</h3>
+          <span class="tag">donut</span>
+          <div class="grow"></div>
+          <button class="mini play on" data-play="cDonut" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
+        </div>
+        <p class="csub">Share of total oil, by well.</p>
+        <div class="cw h230"><canvas id="cDonut"></canvas></div>
+      </div>
+
+      <div class="card c4" style="--i:14">
+        <div class="chd">
+          <h3>What is coming out</h3>
+          <span class="tag">pie &middot; field totals</span>
+          <div class="grow"></div>
+          <button class="mini play on" data-play="cPie" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
+        </div>
+        <p class="csub">Oil, gas and water produced over the whole field life.</p>
+        <div class="cw h230"><canvas id="cPie"></canvas></div>
+      </div>
+
+      <div class="card c4" style="--i:15">
+        <div class="chd">
+          <h3>Pressure vs bubble point</h3>
+          <span class="tag">area &middot; synthetic</span>
+          <div class="grow"></div>
+          <button class="mini play on" data-play="cArea" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
+        </div>
+        <p class="csub">Reservoir pressure against the bubble point. Below the line = gas starts coming out of the oil.</p>
+        <div class="cw h230"><canvas id="cArea"></canvas></div>
+      </div>
+
+      <div class="card c12" style="--i:16">
+        <div class="chd">
+          <h3>Live pressure frequency</h3>
+          <span class="tag" id="tFreq">live &middot; scrolling</span>
+          <div class="grow"></div>
+          <button class="mini play on" data-play="cFreq" aria-pressed="true" title="Play or pause this chart"><span class="pp">&#10074;&#10074;</span></button>
+        </div>
+        <p class="csub">Like a music equaliser, but for pressure. Each bar is a pressure band; the height shows how much of the well's history sits in that band. It scrolls as the well's data plays through.</p>
+        <div class="freqwrap">
+          <canvas id="cFreq"></canvas>
+          <div class="freqhud"><span>band</span><span class="lv" id="freqLv">0</span><span>of</span><span id="freqMax">0</span></div>
+        </div>
+        <div class="freqnote" id="freqNote">Reading the well's pressure history&hellip;</div>
       </div>
     </section>
   </main>
@@ -1730,6 +1875,7 @@ main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1680px}
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
 <script src="data/dashboard_data.js"></script>
+<script src="data/injection.js"></script>
 <script src="data/sheet_volve.js"></script>
 <script src="data/sheet_synthetic.js"></script>
 <script src="data/assistant_kb.js"></script>
@@ -2347,6 +2493,417 @@ function renderWC(){
   });
 }
 
+/* ================================================================
+   v18 — per-chart play / pause animation engine
+   Every chart gets its own button. A chart "plays" by revealing its
+   data progressively (a moving window), so a line visibly draws itself
+   and a bar visibly grows. Pausing freezes it exactly where it is.
+   ================================================================ */
+var PLAY = {};   /* id -> {on:bool, t:0..1, raf:null, full:data, cfg:config} */
+
+function playBtn(id){
+  return document.querySelector('[data-play="'+id+'"]');
+}
+function setPlayIcon(id, on){
+  var b = playBtn(id);
+  if(!b) return;
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  var pp = b.querySelector(".pp");
+  if(pp) pp.innerHTML = on ? "&#10074;&#10074;" : "&#9654;";
+}
+
+/* register a chart for animation. `apply(t)` receives 0..1 and must
+   push the partial data into the chart. */
+function anim(id, apply, speed){
+  PLAY[id] = {on:true, t:0, raf:null, apply:apply, speed:speed||0.006};
+  setPlayIcon(id, true);
+  tick(id);
+}
+function tick(id){
+  var p = PLAY[id];
+  if(!p || !p.on) return;
+  p.t += p.speed;
+  if(p.t >= 1){ p.t = 1; }
+  try{ p.apply(p.t); }catch(e){}
+  if(p.t < 1){
+    p.raf = requestAnimationFrame(function(){ tick(id); });
+  } else {
+    /* finished one pass — hold, then loop after a beat */
+    p.raf = setTimeout(function(){
+      if(PLAY[id] && PLAY[id].on){ PLAY[id].t = 0; tick(id); }
+    }, 1400);
+  }
+}
+function togglePlay(id){
+  /* the frequency chart runs on its own loop, not the generic tween */
+  if(id === "cFreq"){
+    FREQ.on = !FREQ.on;
+    setPlayIcon("cFreq", FREQ.on);
+    if(FREQ.on){ freqLoop(); }
+    else if(FREQ.raf){ cancelAnimationFrame(FREQ.raf); FREQ.raf = null; }
+    return;
+  }
+  var p = PLAY[id];
+  if(!p) return;
+  p.on = !p.on;
+  setPlayIcon(id, p.on);
+  if(p.on){
+    if(p.t >= 1) p.t = 0;
+    tick(id);
+  } else {
+    if(p.raf) { cancelAnimationFrame(p.raf); clearTimeout(p.raf); }
+    p.raf = null;
+  }
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-play]");
+  if(!b) return;
+  togglePlay(b.getAttribute("data-play"));
+});
+
+/* slice helper: how many points to show at progress t */
+function upto(arr, t){
+  var n = Math.max(2, Math.round(arr.length * t));
+  return arr.slice(0, n);
+}
+
+/* ---------------- v18: water injection ---------------- */
+function renderWI(){
+  if(typeof INJ === "undefined" || !INJ || !INJ.monthly) return;
+  var ms = INJ.monthly;
+  var labels = ms.map(function(m){ return mon(m.d); });
+  var vals = ms.map(function(m){ return m.wi; });
+  var total = vals.reduce(function(a,b){ return a+b; }, 0);
+  var peak = Math.max.apply(null, vals);
+  var peakM = ms[vals.indexOf(peak)];
+  el("tWI").textContent = "Volve \u00b7 " + Object.keys(INJ.wells).length + " injectors";
+  el("lWI").innerHTML =
+    '<span><i style="background:'+C.cyan+'"></i>Water in \u00b7 '+(total/1e6).toFixed(2)+'M source units</span>'+
+    '<span><i style="background:'+C.amber+'"></i>Peak '+fmt(peak,0)+' in '+mon(peakM.d)+'</span>';
+
+  var ch = mk("cWI",{
+    type:"line",
+    data:{labels:labels,datasets:[{
+      label:"Water injected", data:vals,
+      borderColor:C.cyan, backgroundColor:"rgba(6,182,212,.16)",
+      fill:true, tension:.32, pointRadius:0, borderWidth:2.4
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      interaction:{mode:"index",intersect:false},
+      plugins:{tooltip:{callbacks:{label:function(c){ return fmt(c.parsed.y,0)+" source units"; }}}},
+      scales:{x:axisX(),y:axisY({beginAtZero:true,ticks:{font:{size:10,weight:"700"},padding:6,callback:function(v){return (v/1000).toFixed(0)+"k";}}})}
+    }
+  });
+  if(!ch) return;
+  anim("cWI", function(t){
+    var n = Math.max(2, Math.round(vals.length*t));
+    ch.data.labels = labels.slice(0,n);
+    ch.data.datasets[0].data = vals.slice(0,n);
+    ch.update("none");
+  }, 0.004);
+}
+
+/* ---------------- v18: oil by well (bar) ---------------- */
+function renderBar(){
+  var list = D.volve.wells.slice().sort(function(a,b){ return b.oil-a.oil; });
+  var labels = list.map(function(w){ return w.id; });
+  var vals = list.map(function(w){ return w.oil; });
+  var tot = vals.reduce(function(a,b){ return a+b; },0);
+  var ch = mk("cBar",{
+    type:"bar",
+    data:{labels:labels,datasets:[{
+      label:"Oil", data:vals,
+      backgroundColor:list.map(function(w,i){
+        return i===0?C.blue:i===1?C.cyan:i===2?C.violet:i===3?C.green:i===4?C.amber:C.red;
+      }),
+      borderRadius:7, borderSkipped:false, maxBarThickness:46
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{tooltip:{callbacks:{label:function(c){
+        return fmt(c.parsed.y,0)+" bbl \u00b7 "+(c.parsed.y/tot*100).toFixed(1)+"% of field";
+      }}}},
+      scales:{x:axisX({ticks:{font:{size:9.5,weight:"700"},maxRotation:0,autoSkip:false}}),
+              y:axisY({beginAtZero:true,ticks:{font:{size:10,weight:"700"},padding:6,callback:function(v){return (v/1e6).toFixed(1)+"M";}}})}
+    }
+  });
+  if(!ch) return;
+  anim("cBar", function(t){
+    ch.data.datasets[0].data = vals.map(function(v){ return v*t; });
+    ch.update("none");
+  }, 0.012);
+}
+
+/* ---------------- v18: decline-rate histogram ---------------- */
+function renderDeclineHist(){
+  /* annual decline from each well's Arps Di (per month -> per year) */
+  var rates = D.volve.wells.filter(function(w){ return w.arps && w.arps.di; })
+    .map(function(w){ return w.arps.di*12*100; });
+  if(!rates.length) return;
+  var lo = Math.min.apply(null,rates), hi = Math.max.apply(null,rates);
+  var nb = 5;
+  /* guard: if every well has the same rate the span is zero */
+  var span = hi - lo;
+  if(!(span > 0)){ span = Math.max(1, hi*0.2); lo = Math.max(0, lo - span/2); }
+  var w = span/nb;
+  var bins = [], labels = [];
+  for(var i=0;i<nb;i++){
+    var a = lo + i*w, b = a + w;
+    labels.push(a.toFixed(1)+"\u2013"+b.toFixed(1)+"%");
+    bins.push(rates.filter(function(r){ return r>=a && (i===nb-1 ? r<=b : r<b); }).length);
+  }
+  var ch = mk("cHist",{
+    type:"bar",
+    data:{labels:labels,datasets:[{
+      label:"Wells", data:bins,
+      backgroundColor:"rgba(139,92,246,.72)", hoverBackgroundColor:C.violet,
+      borderRadius:6, borderSkipped:false, maxBarThickness:52
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{tooltip:{callbacks:{label:function(c){ return c.parsed.y+" well"+(c.parsed.y===1?"":"s"); }}}},
+      scales:{x:axisX({ticks:{font:{size:9,weight:"700"},maxRotation:0,autoSkip:false}}),
+              y:axisY({beginAtZero:true,ticks:{stepSize:1,font:{size:10,weight:"700"},padding:6}})}
+    }
+  });
+  if(!ch) return;
+  anim("cHist", function(t){
+    ch.data.datasets[0].data = bins.map(function(v){ return v*t; });
+    ch.update("none");
+  }, 0.012);
+}
+
+/* ---------------- v18: oil share donut ---------------- */
+function renderDonut(){
+  var list = D.volve.wells.slice().sort(function(a,b){ return b.oil-a.oil; });
+  var vals = list.map(function(w){ return w.oil; });
+  var labels = list.map(function(w){ return w.id; });
+  var cols = [C.blue,C.cyan,C.violet,C.green,C.amber,C.red];
+  var ch = mk("cDonut",{
+    type:"doughnut",
+    data:{labels:labels,datasets:[{
+      data:vals, backgroundColor:cols, borderWidth:0, hoverOffset:8
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,cutout:"62%",
+      plugins:{
+        legend:{display:true,position:"bottom",labels:{boxWidth:8,boxHeight:8,usePointStyle:true,font:{size:9,weight:"700"},padding:8}},
+        tooltip:{callbacks:{label:function(c){
+          var tot = vals.reduce(function(a,b){return a+b;},0);
+          return c.label+": "+(c.parsed/tot*100).toFixed(1)+"%";
+        }}}
+      }
+    }
+  });
+  if(!ch) return;
+  anim("cDonut", function(t){
+    ch.data.datasets[0].data = vals.map(function(v){ return v*t; });
+    ch.update("none");
+  }, 0.004);
+}
+
+/* ---------------- v18: produced fluids pie ---------------- */
+function renderPie(){
+  var f = D.volve.field;
+  var vals = [f.oil, f.gas, f.water];
+  var ch = mk("cPie",{
+    type:"pie",
+    data:{labels:["Oil (bbl)","Gas (scf)","Water (bbl)"],datasets:[{
+      data:vals, backgroundColor:[C.blue,C.amber,C.violet], borderWidth:0, hoverOffset:8
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{
+        legend:{display:true,position:"bottom",labels:{boxWidth:8,boxHeight:8,usePointStyle:true,font:{size:9,weight:"700"},padding:8}},
+        tooltip:{callbacks:{label:function(c){
+          var tot = vals.reduce(function(a,b){return a+b;},0);
+          return c.label+": "+(c.parsed/tot*100).toFixed(1)+"%";
+        }}}
+      }
+    }
+  });
+  if(!ch) return;
+  anim("cPie", function(t){
+    ch.data.datasets[0].data = vals.map(function(v){ return v*t; });
+    ch.update("none");
+  }, 0.004);
+}
+
+/* ---------------- v18: pressure vs bubble point (area) ---------------- */
+function renderArea(){
+  var w = curWell();
+  var ms = w.monthly.filter(function(m){ return inRange(m.d); });
+  var isSyn = S.ds === "synthetic";
+  var pr = ms.map(function(m){ return isSyn ? m.rp : m.bhp; });
+  var pb = ms.map(function(m){ return isSyn ? m.pb : (w.pb || null); });
+  var labels = ms.map(function(m){ return mon(m.d); });
+  var ch = mk("cArea",{
+    type:"line",
+    data:{labels:labels,datasets:[
+      {label:isSyn?"Reservoir pressure":"Flowing BHP", data:pr,
+       borderColor:C.blue, backgroundColor:"rgba(59,130,246,.20)", fill:true, tension:.3, pointRadius:0, borderWidth:2.2},
+      {label:"Bubble point", data:pb,
+       borderColor:C.amber, backgroundColor:"rgba(245,158,11,.10)", fill:true, tension:.1, pointRadius:0, borderWidth:1.8, borderDash:[5,4]}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      interaction:{mode:"index",intersect:false},
+      plugins:{legend:{display:true,position:"bottom",labels:{boxWidth:8,boxHeight:8,usePointStyle:true,font:{size:9,weight:"700"},padding:8}},
+        tooltip:{callbacks:{label:function(c){ return c.dataset.label+": "+fmt(c.parsed.y,0)+" psi"; }}}},
+      scales:{x:axisX(),y:axisY({beginAtZero:false,ticks:{font:{size:10,weight:"700"},padding:6}})}
+    }
+  });
+  if(!ch) return;
+  anim("cArea", function(t){
+    var n = Math.max(2, Math.round(labels.length*t));
+    ch.data.labels = labels.slice(0,n);
+    ch.data.datasets[0].data = pr.slice(0,n);
+    ch.data.datasets[1].data = pb.slice(0,n);
+    ch.update("none");
+  }, 0.004);
+}
+
+/* ================================================================
+   v18 — live pressure frequency chart
+   A music-style equaliser: each bar is a pressure band, its height is
+   how much of the well's history sits in that band. A playhead sweeps
+   the well's history and the bars light up as it passes.
+   ================================================================ */
+var FREQ = {raf:null, on:true, head:0, bands:[], max:0, note:""};
+
+function freqData(){
+  var w = curWell();
+  var isSyn = S.ds === "synthetic";
+  var ms = w.monthly.filter(function(m){ return inRange(m.d); });
+  var vals = ms.map(function(m){ return isSyn ? m.rp : m.bhp; })
+               .filter(function(v){ return v!==null && v!==undefined && isFinite(v); });
+  if(!vals.length) return null;
+  var lo = Math.min.apply(null,vals), hi = Math.max.apply(null,vals);
+  var nb = 28, span = (hi-lo)||1, bins = new Array(nb).fill(0);
+  vals.forEach(function(v){
+    var i = Math.min(nb-1, Math.floor((v-lo)/span*nb));
+    bins[i]++;
+  });
+  var mx = Math.max.apply(null,bins) || 1;
+  return {bins:bins, max:mx, lo:lo, hi:hi, n:vals.length, isSyn:isSyn, ms:ms};
+}
+
+function drawFreq(){
+  var cv = el("cFreq");
+  if(!cv) return;
+  var dpr = window.devicePixelRatio || 1;
+  var rect = cv.getBoundingClientRect();
+  var W = Math.max(120, rect.width), H = Math.max(80, rect.height);
+  if(cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  }
+  var g = cv.getContext("2d", {willReadFrequently:true});
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+
+  var d = FREQ.data;
+  if(!d){
+    g.fillStyle = C.muted; g.font = "700 11px Nunito,sans-serif"; g.textAlign="center";
+    g.fillText("No pressure data for this well", W/2, H/2);
+    return;
+  }
+  var bins = d.bins, nb = bins.length;
+  var padL = 4, padR = 4, padB = 16, padT = 8;
+  var bw = (W-padL-padR)/nb;
+  var gap = Math.max(1.5, bw*0.22);
+  var baseY = H-padB;
+
+  /* soft baseline */
+  g.strokeStyle = "rgba(160,174,192,.30)";
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(padL, baseY+.5); g.lineTo(W-padR, baseY+.5); g.stroke();
+
+  for(var i=0;i<nb;i++){
+    var h = (bins[i]/d.max) * (baseY-padT);
+    if(h < 1.5) h = 1.5;
+    var x = padL + i*bw + gap/2;
+    var wdt = Math.max(1.5, bw-gap);
+    var y = baseY - h;
+
+    /* how "hot" this band is relative to the playhead */
+    var dist = Math.abs(i - FREQ.head);
+    var hot = Math.max(0, 1 - dist/6);
+    var alpha = 0.30 + 0.70*hot;
+
+    var grad = g.createLinearGradient(0, y, 0, baseY);
+    grad.addColorStop(0, "rgba(34,201,224,"+alpha+")");
+    grad.addColorStop(1, "rgba(59,130,246,"+(alpha*0.55)+")");
+    g.fillStyle = grad;
+
+    /* rounded top */
+    var r = Math.min(wdt/2, 3);
+    g.beginPath();
+    g.moveTo(x, baseY);
+    g.lineTo(x, y+r);
+    g.quadraticCurveTo(x, y, x+r, y);
+    g.lineTo(x+wdt-r, y);
+    g.quadraticCurveTo(x+wdt, y, x+wdt, y+r);
+    g.lineTo(x+wdt, baseY);
+    g.closePath();
+    g.fill();
+
+    /* glow cap on the hot band */
+    if(hot > 0.55){
+      g.fillStyle = "rgba(255,255,255,"+(0.55*hot)+")";
+      g.fillRect(x, y, wdt, 1.6);
+    }
+  }
+
+  /* axis labels: low / high pressure */
+  g.fillStyle = C.dim;
+  g.font = "700 9px Nunito,sans-serif";
+  g.textAlign = "left";
+  g.fillText(fmt(d.lo,0), padL, H-4);
+  g.textAlign = "right";
+  g.fillText(fmt(d.hi,0)+" psi", W-padR, H-4);
+
+  var lv = el("freqLv"), mx = el("freqMax");
+  if(lv) lv.textContent = String(Math.round(FREQ.head)+1);
+  if(mx) mx.textContent = String(nb);
+}
+
+function freqLoop(){
+  if(!FREQ.on) return;
+  var d = FREQ.data;
+  if(d){
+    FREQ.head += 0.16;
+    if(FREQ.head >= d.bins.length) FREQ.head = 0;
+    drawFreq();
+  }
+  FREQ.raf = requestAnimationFrame(freqLoop);
+}
+
+function renderFreq(){
+  var d = freqData();
+  FREQ.data = d;
+  if(!d){
+    el("freqNote").textContent = "No pressure readings for this well in the selected range.";
+    drawFreq();
+    return;
+  }
+  var w = curWell();
+  var src = d.isSyn ? "reservoir pressure" : "flowing bottom-hole pressure";
+  el("freqNote").innerHTML = w.id+" \u00b7 "+d.n+" readings of "+src+
+    " \u00b7 "+fmt(d.lo,0)+"\u2013"+fmt(d.hi,0)+" psi \u00b7 tallest bar = most common pressure";
+  el("tFreq").textContent = "live \u00b7 " + w.id;
+  drawFreq();
+}
+
+/* start the frequency loop once */
+function startFreq(){
+  if(FREQ.raf) return;
+  FREQ.on = true;
+  setPlayIcon("cFreq", true);
+  freqLoop();
+}
+
 /* ---------------- lift screen ---------------- */
 var STATUS = {
   screening_candidate:{cls:"ok",txt:"candidate"},
@@ -2411,6 +2968,14 @@ function renderAll(){
   renderWC();
   renderScreen();
   renderRank();
+  /* v18 additions */
+  try{ renderWI(); }catch(e){}
+  try{ renderBar(); }catch(e){}
+  try{ renderDeclineHist(); }catch(e){}
+  try{ renderDonut(); }catch(e){}
+  try{ renderPie(); }catch(e){}
+  try{ renderArea(); }catch(e){}
+  try{ renderFreq(); }catch(e){}
   // keep the briefing in sync with the selected well / filters
   var vp = el("vpanel");
   if(vp && vp.classList.contains("on")){
@@ -5509,11 +6074,15 @@ renderCred();
 fillWells();
 fillDates();
 renderAll();
+startFreq();
 BOOTED = true;
 
 /* expose the drive-mechanism engine so the classification can be inspected
    and cross-checked against the source data from the console */
 window.LW = {
+  charts: charts,
+  play: PLAY,
+  freq: FREQ,
   driveEvidence: driveEvidence,
   driveClass: driveClass,
   declaredType: declaredType,
